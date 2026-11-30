@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Login{% endblock %}
+
+{% block extra_head %}
+<style>
+    .login-wrap { min-height: 100vh; display: flex; }
+    .login-hero {
+        flex: 1.1; position: relative; overflow: hidden; color: #fff; padding: 60px;
+        display: flex; flex-direction: column; justify-content: center;
+        background: linear-gradient(135deg, var(--ub-navy) 0%, var(--ub-navy-2) 45%, var(--ub-teal) 100%);
+    }
+    .blob { position: absolute; border-radius: 50%; opacity: .18; animation: float 8s ease-in-out infinite; }
+    .blob.b1 { width: 280px; height: 280px; background: var(--ub-amber); top: -70px; right: -70px; }
+    .blob.b2 { width: 190px; height: 190px; background: var(--ub-teal-light); bottom: 50px; left: -60px; animation-delay: 2s; }
+    .blob.b3 { width: 130px; height: 130px; background: #fff; bottom: -40px; right: 30%; animation-delay: 4s; }
+    @keyframes float { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-28px) scale(1.06); } }
+    .hero-icon {
+        width: 70px; height: 70px; border-radius: 18px; font-size: 2rem; margin-bottom: 22px;
+        background: linear-gradient(135deg, var(--ub-teal-light), var(--ub-amber)); display: grid; place-items: center;
+    }
+    .feature { display: flex; gap: 14px; align-items: center; margin-bottom: 14px; opacity: .92; }
+    .feature i { width: 38px; height: 38px; border-radius: 10px; background: rgba(255,255,255,.12); display: grid; place-items: center; }
+    .login-side { flex: 1; display: flex; align-items: center; justify-content: center; padding: 40px; background: #fff; }
+    .login-box { width: 100%; max-width: 380px; }
+    .login-box .form-control { border-radius: 12px; padding: 12px 14px 12px 42px; border: 1.5px solid #dde5ec; }
+    .login-box .form-control:focus { border-color: var(--ub-teal); box-shadow: 0 0 0 4px rgba(14,124,134,.12); }
+    .input-icon { position: relative; }
+    .input-icon i { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: var(--ub-muted); }
+    .btn-ub {
+        background: linear-gradient(90deg, var(--ub-teal), var(--ub-teal-light)); color: #fff; border: 0;
+        border-radius: 12px; padding: 12px; font-weight: 600; transition: transform .2s, box-shadow .2s;
+    }
+    .btn-ub:hover { color: #fff; transform: translateY(-2px); box-shadow: 0 10px 22px rgba(14,124,134,.32); }
+    @media (max-width: 991px) { .login-hero { display: none; } }
+</style>
+{% endblock %}
+
+{% block auth_content %}
+<div class="login-wrap">
+    <div class="login-hero">
+        <div class="blob b1"></div>
+        <div class="blob b2"></div>
+        <div class="blob b3"></div>
+        <div class="position-relative fade-up" style="max-width: 460px;">
+            <div class="hero-icon pulse"><i class="bi bi-droplet-half"></i></div>
+            <h1 class="fw-bold mb-1">UroBridge</h1>
+            <p class="fs-5 mb-1">Smart Hospital Management System</p>
+            <p class="opacity-75 mb-4">Urology Transplantation Foundation of Bangladesh (UTFB)</p>
+            <div class="feature"><i class="bi bi-folder2-open"></i> All patient records in one place</div>
+            <div class="feature"><i class="bi bi-calendar2-check"></i> Easy appointments and billing</div>
+            <div class="feature"><i class="bi bi-cpu"></i> AI-assisted decision support</div>
+        </div>
+    </div>
+
+    <div class="login-side">
+        <div class="login-box fade-up delay-2">
+            <h3 class="fw-bold mb-1">Welcome back</h3>
+            <p class="text-muted mb-4">Sign in to your UroBridge account</p>
+
+            {% if form.errors %}
+            <div class="alert alert-danger py-2 rounded-3">
+                <i class="bi bi-exclamation-circle"></i> Invalid username or password.
+            </div>
+            {% endif %}
+
+            <form method="post">
+                {% csrf_token %}
+                <label class="form-label small fw-semibold" for="id_username">Username</label>
+                <div class="input-icon mb-3">
+                    <i class="bi bi-person"></i>
+                    <input type="text" name="username" id="id_username" class="form-control" placeholder="Enter your username" required autofocus>
+                </div>
+                <label class="form-label small fw-semibold" for="id_password">Password</label>
+                <div class="input-icon mb-4">
+                    <i class="bi bi-lock"></i>
+                    <input type="password" name="password" id="id_password" class="form-control" placeholder="Enter your password" required>
+                </div>
+                <input type="hidden" name="next" value="{{ next }}">
+                <button class="btn btn-ub w-100">Sign in <i class="bi bi-arrow-right"></i></button>
+            </form>
+            <p class="text-center text-muted small mt-4 mb-0">© UTFB · UroBridge v1.0</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

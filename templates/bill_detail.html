@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+{% block title %}{{ bill.bill_no }}{% endblock %}
+{% block page_title %}Bill {{ bill.bill_no }}{% endblock %}
+
+{% block content %}
+<!-- Header -->
+<div class="ub-card fade-up mb-4 text-white" style="background: linear-gradient(120deg, var(--ub-navy), var(--ub-teal));">
+    <div class="p-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+            <div class="small opacity-75">Bill No.</div>
+            <div class="fs-4 fw-bold">{{ bill.bill_no }}</div>
+            <div class="small opacity-75">{{ bill.created_at|date:"d M Y, h:i A" }}</div>
+        </div>
+        <div>
+            <div class="fw-semibold fs-5">{{ bill.patient.name }}</div>
+            <div class="small opacity-75">{{ bill.patient.patient_code }}{% if bill.appointment %} · {{ bill.appointment.doctor.name }}{% endif %}</div>
+        </div>
+        <div class="text-end">
+            {% if bill.status == "PAID" %}<span class="badge rounded-pill text-bg-success fs-6">Paid</span>
+            {% elif bill.status == "PARTIAL" %}<span class="badge rounded-pill text-bg-warning fs-6">Partially Paid</span>
+            {% else %}<span class="badge rounded-pill text-bg-danger fs-6">Unpaid</span>{% endif %}
+            <div class="mt-2">
+                <a href="{% url 'bill_receipt' bill.pk %}" target="_blank" class="btn btn-light btn-sm rounded-pill px-3">
+                    <i class="bi bi-printer"></i> Print Receipt
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Items & totals -->
+    <div class="col-lg-7">
+        <div class="ub-card fade-up delay-1">
+            <div class="ub-card-header"><span><i class="bi bi-list-check text-secondary"></i> Bill Items</span></div>
+            <div class="table-responsive mt-3">
+                <table class="table mb-0">
+                    <thead><tr><th class="ps-4">#</th><th>Description</th><th class="text-end pe-4">Amount (&#2547;)</th></tr></thead>
+                    <tbody>
+                    {% for item in items %}
+                        <tr>
+                            <td class="ps-4 text-muted">{{ forloop.counter }}</td>
+                            <td>{{ item.description }}</td>
+                            <td class="text-end pe-4">{{ item.amount|floatformat:2 }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="3" class="text-center text-muted py-3">No items yet. Add a charge below.</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Add item -->
+            <form method="post" class="p-4 row g-2 align-items-start border-bottom">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="add_item">
+                <div class="col-md-7">
+                    {{ item_form.description }}
+                    {% for e in item_form.description.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+                </div>
+                <div class="col-md-3">
+                    {{ item_form.amount }}
+                    {% for e in item_form.amount.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+                </div>
+                <div class="col-md-2 d-grid">
+                    <button class="btn btn-dark rounded-pill"><i class="bi bi-plus-lg"></i> Add</button>
+                </div>
+            </form>
+
+            <!-- Totals -->
+            <div class="p-4">
+                <div class="d-flex justify-content-between mb-2"><span class="text-muted">Subtotal</span><span>&#2547; {{ bill.subtotal|floatformat:2 }}</span></div>
+                <form method="post" class="d-flex justify-content-between align-items-center mb-2 gap-2">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="discount">
+                    <span class="text-muted">Discount</span>
+                    <div class="d-flex gap-2 align-items-center">
+                        <div style="width: 120px;">{{ discount_form.discount }}</div>
+                        <button class="btn btn-sm btn-outline-secondary rounded-pill">Apply</button>
+                    </div>
+                </form>
+                {% for e in discount_form.discount.errors %}<div class="text-danger small text-end mb-2">{{ e }}</div>{% endfor %}
+                <hr>
+                <div class="d-flex justify-content-between fw-bold fs-5 mb-2"><span>Total</span><span>&#2547; {{ bill.total|floatformat:2 }}</span></div>
+                <div class="d-flex justify-content-between text-success mb-1"><span>Paid</span><span>&#2547; {{ bill.paid|floatformat:2 }}</span></div>
+                <div class="d-flex justify-content-between text-danger fw-semibold"><span>Due</span><span>&#2547; {{ bill.due|floatformat:2 }}</span></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Payments -->
+    <div class="col-lg-5">
+        <div class="ub-card fade-up delay-2 mb-4">
+            <div class="ub-card-header"><span><i class="bi bi-wallet2 text-secondary"></i> Receive Payment</span></div>
+            <div class="p-4 pt-3">
+                {% if bill.due > 0 %}
+                <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="pay">
+                    <label class="form-label small fw-semibold">Amount (&#2547;)</label>
+                    {{ payment_form.amount }}
+                    {% for e in payment_form.amount.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+                    <label class="form-label small fw-semibold mt-3">Payment Method</label>
+                    {{ payment_form.method }}
+                    <button class="btn text-white rounded-pill w-100 mt-3"
+                            style="background: linear-gradient(90deg, var(--ub-teal), var(--ub-teal-light));">
+                        <i class="bi bi-check2-circle"></i> Receive Payment
+                    </button>
+                </form>
+                {% elif bill.total > 0 %}
+                <div class="text-center text-success py-3">
+                    <i class="bi bi-patch-check-fill" style="font-size: 2.5rem;"></i>
+                    <div class="fw-semibold mt-2">This bill is fully paid.</div>
+                </div>
+                {% else %}
+                <div class="text-center text-muted py-3">Add bill items first.</div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="ub-card fade-up delay-3">
+            <div class="ub-card-header"><span><i class="bi bi-clock-history text-secondary"></i> Payment History</span></div>
+            <ul class="list-group list-group-flush mt-2">
+            {% for p in payments %}
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="fw-semibold">&#2547; {{ p.amount|floatformat:2 }} <span class="ub-pill ms-1">{{ p.get_method_display }}</span></div>
+                        <div class="text-muted small">{{ p.paid_at|date:"d M Y, h:i A" }}{% if p.received_by %} · by {{ p.received_by.username }}{% endif %}</div>
+                    </div>
+                    <i class="bi bi-check-circle-fill text-success"></i>
+                </li>
+            {% empty %}
+                <li class="list-group-item text-muted small">No payments yet.</li>
+            {% endfor %}
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}

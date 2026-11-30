@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Patients{% endblock %}
+{% block page_title %}Patients{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4 fade-up">
+    <form method="get" class="d-flex gap-2" style="max-width: 420px; width: 100%;">
+        <input type="text" name="q" value="{{ q }}" class="form-control rounded-pill px-3"
+               placeholder="Search by name, Patient ID or phone">
+        <button class="btn btn-outline-secondary rounded-pill px-3"><i class="bi bi-search"></i></button>
+    </form>
+    <a href="{% url 'patient_create' %}" class="btn text-white rounded-pill px-4"
+       style="background: linear-gradient(90deg, var(--ub-teal), var(--ub-teal-light));">
+        <i class="bi bi-person-plus"></i> Register Patient
+    </a>
+</div>
+
+<div class="ub-card fade-up delay-1">
+    <div class="ub-card-header">
+        <span><i class="bi bi-people text-secondary"></i> All Patients</span>
+        <span class="ub-pill">{{ patients|length }} found</span>
+    </div>
+    <div class="table-responsive mt-3">
+        <table class="table table-hover mb-0">
+            <thead>
+                <tr>
+                    <th class="ps-4">Patient</th><th>ID</th><th>Gender</th><th>Age</th>
+                    <th>Blood</th><th>Registered</th><th class="text-end pe-4">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for p in patients %}
+                <tr>
+                    <td class="ps-4">
+                        <div class="d-flex align-items-center gap-2">
+                            <div class="ub-avatar" style="width: 34px; height: 34px; font-size: .85rem;">{{ p.name|first|upper }}</div>
+                            <div>
+                                <div class="fw-semibold">{{ p.name }}</div>
+                                <div class="text-muted small">{{ p.phone }}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td><span class="ub-pill">{{ p.patient_code }}</span></td>
+                    <td>{{ p.get_gender_display }}</td>
+                    <td>{{ p.age }} yrs</td>
+                    <td><span class="badge rounded-pill text-bg-danger">{{ p.blood_group|default:"-" }}</span></td>
+                    <td class="text-muted small">{{ p.created_at|date:"d M Y" }}</td>
+                                        <td class="text-end pe-4">
+                        <a href="{% url 'appointment_create' %}?patient={{ p.pk }}" class="btn btn-sm btn-light rounded-pill">
+                            <i class="bi bi-calendar-plus"></i> Book
+                        </a>
+                        <a href="{% url 'patient_update' p.pk %}" class="btn btn-sm btn-light rounded-pill">
+                            <i class="bi bi-pencil"></i> Edit
+                        </a>
+                    </td>
+                </tr>
+            {% empty %}
+                <tr>
+                    <td colspan="7" class="text-center text-muted py-5">
+                        <i class="bi bi-search fs-3 d-block mb-2"></i>
+                        No patients found{% if q %} for "{{ q }}"{% endif %}.
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

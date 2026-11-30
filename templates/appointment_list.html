@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% block title %}Appointments{% endblock %}
+{% block page_title %}Appointments{% endblock %}
+
+{% block content %}
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <div class="ub-card ub-stat fade-up" style="color: #0e7c86;">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="ub-stat-label">Today's Appointments</div>
+                    <div class="ub-stat-value" data-count="{{ today_count }}">0</div>
+                </div>
+                <div class="ub-stat-icon g-teal"><i class="bi bi-calendar2-check-fill"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-8 d-flex align-items-center justify-content-md-end fade-up delay-1">
+        <a href="{% url 'appointment_create' %}" class="btn text-white rounded-pill px-4 py-2"
+           style="background: linear-gradient(90deg, var(--ub-teal), var(--ub-teal-light));">
+            <i class="bi bi-calendar-plus"></i> Book Appointment
+        </a>
+    </div>
+</div>
+
+<div class="ub-card fade-up delay-2">
+    <form method="get" class="p-4 pb-0 row g-2 align-items-end">
+        <div class="col-md-3">
+            <label class="form-label small fw-semibold">Date</label>
+            <input type="date" name="date" value="{{ f_date }}" class="form-control">
+        </div>
+        <div class="col-md-4">
+            <label class="form-label small fw-semibold">Doctor</label>
+            <select name="doctor" class="form-select">
+                <option value="">All doctors</option>
+                {% for d in doctors %}
+                <option value="{{ d.pk }}" {% if f_doctor == d.pk|stringformat:"s" %}selected{% endif %}>{{ d.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small fw-semibold">Status</label>
+            <select name="status" class="form-select">
+                <option value="">All</option>
+                {% for value, label in statuses %}
+                <option value="{{ value }}" {% if f_status == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2 d-flex gap-2">
+            <button class="btn btn-dark rounded-pill w-100"><i class="bi bi-funnel"></i> Filter</button>
+            <a href="{% url 'appointment_list' %}" class="btn btn-light rounded-pill" title="Clear"><i class="bi bi-x-lg"></i></a>
+        </div>
+    </form>
+
+    <div class="table-responsive mt-3">
+        <table class="table table-hover mb-0">
+            <thead>
+                <tr>
+                    <th class="ps-4">Token</th><th>Patient</th><th>Doctor</th><th>Date</th>
+                    <th>Time</th><th>Status</th><th class="text-end pe-4">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for a in appointments %}
+                <tr>
+                    <td class="ps-4"><span class="ub-pill fs-6">#{{ a.token_no }}</span></td>
+                    <td>
+                        <div class="fw-semibold">{{ a.patient.name }}</div>
+                        <div class="text-muted small">{{ a.patient.patient_code }}{% if a.reason %} · {{ a.reason }}{% endif %}</div>
+                    </td>
+                    <td>
+                        <div>{{ a.doctor.name }}</div>
+                        <div class="text-muted small">{{ a.doctor.department.name }}</div>
+                    </td>
+                    <td>{{ a.appointment_date|date:"d M Y" }}</td>
+                    <td>{{ a.get_time_slot_display }}</td>
+                    <td>
+                        {% if a.status == "BOOKED" %}<span class="badge rounded-pill text-bg-primary">Booked</span>
+                        {% elif a.status == "COMPLETED" %}<span class="badge rounded-pill text-bg-success">Completed</span>
+                        {% else %}<span class="badge rounded-pill text-bg-secondary">Cancelled</span>{% endif %}
+                    </td>
+                                       <td class="text-end pe-4">
+                        {% if a.status != "CANCELLED" %}
+                            {% if a.bill %}
+                            <a href="{% url 'bill_detail' a.bill.pk %}" class="btn btn-sm btn-outline-secondary rounded-pill" title="View bill"><i class="bi bi-receipt"></i></a>
+                            {% else %}
+                            <form method="post" action="{% url 'bill_from_appointment' a.pk %}" class="d-inline">
+                                {% csrf_token %}
+                                <button class="btn btn-sm btn-outline-secondary rounded-pill" title="Create bill"><i class="bi bi-receipt"></i></button>
+                            </form>
+                            {% endif %}
+                        {% endif %}
+                        {% if a.status == "BOOKED" %}
+                        <a href="{% url 'prescription_create' a.pk %}" class="btn btn-sm text-white rounded-pill"
+                           style="background: linear-gradient(90deg, var(--ub-teal), var(--ub-teal-light));" title="Write prescription">
+                            <i class="bi bi-file-earmark-medical"></i> Prescribe
+                        </a>
+                        <form method="post" action="{% url 'appointment_status' a.pk 'COMPLETED' %}" class="d-inline">
+                            {% csrf_token %}
+                            <button class="btn btn-sm btn-success rounded-pill" title="Mark completed without prescription"><i class="bi bi-check2"></i></button>
+                        </form>
+                        <form method="post" action="{% url 'appointment_status' a.pk 'CANCELLED' %}" class="d-inline">
+                            {% csrf_token %}
+                            <button class="btn btn-sm btn-outline-danger rounded-pill" title="Cancel"><i class="bi bi-x"></i></button>
+                        </form>
+                        {% elif a.prescription %}
+                        <a href="{% url 'prescription_detail' a.prescription.pk %}" class="btn btn-sm btn-light rounded-pill">
+                            <i class="bi bi-printer"></i> View Rx
+                        </a>
+                        {% elif a.status == "CANCELLED" %}
+                        <span class="text-muted small">-</span>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% empty %}
+                <tr>
+                    <td colspan="7" class="text-center text-muted py-5">
+                        <i class="bi bi-calendar-x fs-3 d-block mb-2"></i> No appointments found.
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Prescription - {{ rx.appointment.patient.name }} | UTFB</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        body { font-family: 'Poppins', sans-serif; background: #e9eef3; color: #1f2d3d; }
+        .rx-page {
+            max-width: 820px; margin: 24px auto; background: #fff; border-radius: 12px;
+            padding: 40px 48px; min-height: 1050px; position: relative;
+            box-shadow: 0 10px 30px rgba(11,37,69,.12);
+        }
+        .rx-header { display: flex; justify-content: space-between; gap: 20px; padding-bottom: 16px; border-bottom: 3px solid #0e7c86; }
+        .rx-logo {
+            width: 52px; height: 52px; border-radius: 12px; color: #fff; font-size: 1.5rem;
+            background: linear-gradient(135deg, #13a3a8, #f4a259); display: grid; place-items: center;
+        }
+        .rx-org { font-weight: 700; color: #0b2545; font-size: 1.05rem; line-height: 1.25; }
+        .rx-small { font-size: .8rem; color: #6c7a89; }
+        .rx-doctor { text-align: right; }
+        .rx-doctor .name { font-weight: 700; color: #0e7c86; font-size: 1.05rem; }
+        .rx-patient {
+            display: flex; flex-wrap: wrap; gap: 6px 28px; background: #f2f7f8; border-radius: 10px;
+            padding: 12px 16px; margin: 18px 0; font-size: .9rem;
+        }
+        .rx-patient b { color: #0b2545; }
+        .rx-body { display: flex; gap: 28px; }
+        .rx-left { width: 34%; border-right: 1px dashed #c9d6df; padding-right: 20px; }
+        .rx-right { flex: 1; }
+        .rx-label { font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; color: #0e7c86; font-weight: 600; margin-bottom: 4px; }
+        .rx-symbol { font-family: serif; font-size: 2.6rem; color: #0e7c86; line-height: 1; }
+        .rx-med { padding: 10px 0; border-bottom: 1px solid #eef2f5; }
+        .rx-med .med-name { font-weight: 600; }
+        .rx-med .med-meta { font-size: .85rem; color: #4a5a6a; }
+        .rx-footer { position: absolute; left: 48px; right: 48px; bottom: 36px; display: flex; justify-content: space-between; align-items: flex-end; }
+        .rx-sign { border-top: 1px solid #1f2d3d; padding-top: 4px; width: 220px; text-align: center; font-size: .85rem; }
+        @page { size: A4; margin: 10mm; }
+        @media print {
+            body { background: #fff; }
+            .no-print { display: none !important; }
+            .rx-page { box-shadow: none; margin: 0; max-width: 100%; border-radius: 0; padding: 10px 20px; min-height: 270mm; }
+            .rx-footer { left: 20px; right: 20px; bottom: 10px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="no-print text-center pt-3">
+    <button onclick="window.print()" class="btn text-white rounded-pill px-4" style="background: linear-gradient(90deg, #0e7c86, #13a3a8);">
+        <i class="bi bi-printer"></i> Print Prescription
+    </button>
+    <a href="{% url 'appointment_list' %}" class="btn btn-light rounded-pill px-4"><i class="bi bi-arrow-left"></i> Back to Appointments</a>
+</div>
+
+<div class="rx-page">
+    <!-- Header -->
+    <div class="rx-header">
+        <div class="d-flex gap-3">
+            <div class="rx-logo"><i class="bi bi-droplet-half"></i></div>
+            <div>
+                <div class="rx-org">Urology Transplantation Foundation<br>of Bangladesh (UTFB)</div>
+                <div class="rx-small">57/9 Artisan Centre, Panthapath, Dhaka</div>
+                <div class="rx-small">Phone: +88-02-48122783</div>
+            </div>
+        </div>
+        <div class="rx-doctor">
+            <div class="name">{{ rx.appointment.doctor.name }}</div>
+            <div class="rx-small">{{ rx.appointment.doctor.specialization }}</div>
+            <div class="rx-small">Dept. of {{ rx.appointment.doctor.department.name }}</div>
+        </div>
+    </div>
+
+    <!-- Patient strip -->
+    <div class="rx-patient">
+        <div><b>Patient:</b> {{ rx.appointment.patient.name }}</div>
+        <div><b>ID:</b> {{ rx.appointment.patient.patient_code }}</div>
+        <div><b>Age/Sex:</b> {{ rx.appointment.patient.age }} yrs / {{ rx.appointment.patient.get_gender_display }}</div>
+        <div><b>Date:</b> {{ rx.created_at|date:"d M Y" }}</div>
+        <div><b>Token:</b> #{{ rx.appointment.token_no }}</div>
+    </div>
+
+    <!-- Body -->
+    <div class="rx-body">
+        <div class="rx-left">
+            {% if rx.appointment.reason %}
+            <div class="mb-4">
+                <div class="rx-label">Chief Complaint</div>
+                <div>{{ rx.appointment.reason }}</div>
+            </div>
+            {% endif %}
+            <div class="mb-4">
+                <div class="rx-label">Diagnosis</div>
+                <div>{{ rx.diagnosis|linebreaksbr }}</div>
+            </div>
+            {% if rx.advice %}
+            <div class="mb-4">
+                <div class="rx-label">Advice</div>
+                <div>{{ rx.advice|linebreaksbr }}</div>
+            </div>
+            {% endif %}
+            {% if rx.follow_up_date %}
+            <div class="mb-4">
+                <div class="rx-label">Follow-up</div>
+                <div>{{ rx.follow_up_date|date:"d M Y" }}</div>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="rx-right">
+            <div class="rx-symbol mb-2">&#8478;</div>
+            {% for item in items %}
+            <div class="rx-med">
+                <div class="med-name">{{ forloop.counter }}. {{ item.medicine_name }}</div>
+                <div class="med-meta">{{ item.dosage }} &nbsp;·&nbsp; {{ item.get_instruction_display }} &nbsp;·&nbsp; {{ item.duration }}</div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="rx-footer">
+        <div class="rx-small">Generated by UroBridge · UTFB Smart HMS</div>
+        <div class="rx-sign">{{ rx.appointment.doctor.name }}<br><span class="rx-small">Signature</span></div>
+    </div>
+</div>
+</body>
+</html>

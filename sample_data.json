@@ -1,0 +1,24 @@
+[
+  {"model": "doctors.department", "pk": 1, "fields": {"name": "Urology", "description": "General, endoscopic and surgical urology, kidney stones and prostate care"}},
+  {"model": "doctors.department", "pk": 2, "fields": {"name": "Uro-Oncology", "description": "Cancers of the kidney, bladder, prostate and other urinary organs"}},
+
+  {"model": "doctors.doctor", "pk": 1, "fields": {"user": null, "department": 2, "name": "Prof. Dr. M. A. Salam", "specialization": "Urology, Uro-oncology, Andrology & Kidney Stones", "phone": "01731-956033", "consultation_fee": "1500.00"}},
+  {"model": "doctors.doctor", "pk": 2, "fields": {"user": null, "department": 1, "name": "Prof. Dr. Md. Faisal Islam", "specialization": "General Urology & Urological Surgery", "phone": "01731-956033", "consultation_fee": "1000.00"}},
+  {"model": "doctors.doctor", "pk": 3, "fields": {"user": null, "department": 2, "name": "Prof. Dr. Md. Jahangir Kabir", "specialization": "Urology, Uro-Oncology, Andrology & Laparoscopic Surgery", "phone": "01815-202503", "consultation_fee": "1500.00"}},
+  {"model": "doctors.doctor", "pk": 4, "fields": {"user": null, "department": 1, "name": "Dr. Ibrahim Kaisar", "specialization": "Clinical & Surgical Urology", "phone": "01779-294742", "consultation_fee": "1000.00"}},
+  {"model": "doctors.doctor", "pk": 5, "fields": {"user": null, "department": 2, "name": "Dr. Munshi Akid Mostofa", "specialization": "Urology, Uro-Oncology & Sexual Medicine", "phone": "09666-787803", "consultation_fee": "1000.00"}},
+  {"model": "doctors.doctor", "pk": 6, "fields": {"user": null, "department": 1, "name": "Dr. Md. Rokonuzzaman Khan", "specialization": "Endoscopic & Laparoscopic Urology, Kidney Stones (PCNL/URS)", "phone": "09666-726272", "consultation_fee": "1000.00"}},
+  {"model": "doctors.doctor", "pk": 7, "fields": {"user": null, "department": 1, "name": "Dr. Md. Tasnimul Khair Shovon", "specialization": "Urology, General & Laparoscopic Surgery", "phone": "09613-445544", "consultation_fee": "1000.00"}},
+  {"model": "doctors.doctor", "pk": 8, "fields": {"user": null, "department": 1, "name": "Dr. Md. Shah Alam", "specialization": "General Urology & Kidney Diseases", "phone": "01701-248043", "consultation_fee": "500.00"}},
+  {"model": "doctors.doctor", "pk": 9, "fields": {"user": null, "department": 1, "name": "Prof. Dr. Md. Jahangir Alam", "specialization": "General & Surgical Urology", "phone": "01779-294742", "consultation_fee": "1000.00"}},
+  {"model": "doctors.doctor", "pk": 10, "fields": {"user": null, "department": 1, "name": "Dr. Md. Razaul Karim", "specialization": "Urology", "phone": "01779-294742", "consultation_fee": "1000.00"}},
+  {"model": "doctors.doctor", "pk": 11, "fields": {"user": null, "department": 1, "name": "Prof. Dr. Md. Shahidul Islam", "specialization": "Urology", "phone": "01779-294742", "consultation_fee": "1000.00"}},
+  {"model": "doctors.doctor", "pk": 12, "fields": {"user": null, "department": 1, "name": "Dr. Mohammad Kamruzzaman", "specialization": "Urology", "phone": "01779-294742", "consultation_fee": "1000.00"}},
+  {"model": "doctors.doctor", "pk": 13, "fields": {"user": null, "department": 1, "name": "Dr. A Z M Touhidul Islam", "specialization": "Urology", "phone": "01779-294742", "consultation_fee": "1000.00"}},
+
+  {"model": "doctors.staff", "pk": 1, "fields": {"user": null, "department": 1, "name": "Salma Begum", "role": "NURSE", "phone": "01811000001"}},
+  {"model": "doctors.staff", "pk": 2, "fields": {"user": null, "department": 1, "name": "Arif Hasan", "role": "RECEPTIONIST", "phone": "01811000002"}},
+  {"model": "doctors.staff", "pk": 3, "fields": {"user": null, "department": 1, "name": "Tanvir Ahmed", "role": "PHARMACIST", "phone": "01811000003"}},
+  {"model": "doctors.staff", "pk": 4, "fields": {"user": null, "department": 2, "name": "Mitu Rahman", "role": "LAB_TECH", "phone": "01811000004"}},
+  {"model": "doctors.staff", "pk": 5, "fields": {"user": null, "department": 1, "name": "Jahid Islam", "role": "ACCOUNTANT", "phone": "01811000005"}}
+]

@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}Billing{% endblock %}
+{% block page_title %}Billing{% endblock %}
+
+{% block content %}
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <div class="ub-card ub-stat fade-up" style="color: #0e7c86;">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="ub-stat-label">Today's Collection</div>
+                    <div class="ub-stat-value">&#2547; {{ today_collection|floatformat:2 }}</div>
+                </div>
+                <div class="ub-stat-icon g-teal"><i class="bi bi-cash-stack"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="ub-card ub-stat fade-up delay-1" style="color: #b83b5e;">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="ub-stat-label">Total Due</div>
+                    <div class="ub-stat-value">&#2547; {{ total_due|floatformat:2 }}</div>
+                </div>
+                <div class="ub-stat-icon g-rose"><i class="bi bi-exclamation-circle"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="ub-card ub-stat fade-up delay-2" style="color: #1d4e89;">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="ub-stat-label">Total Bills</div>
+                    <div class="ub-stat-value" data-count="{{ bill_count }}">0</div>
+                </div>
+                <div class="ub-stat-icon g-navy"><i class="bi bi-receipt"></i></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="ub-card fade-up delay-3">
+    <form method="get" class="p-4 pb-0 row g-2 align-items-end">
+        <div class="col-md-6">
+            <label class="form-label small fw-semibold">Search</label>
+            <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Bill no, patient name or Patient ID">
+        </div>
+        <div class="col-md-4">
+            <label class="form-label small fw-semibold">Status</label>
+            <select name="status" class="form-select">
+                <option value="">All</option>
+                {% for value, label in statuses %}
+                <option value="{{ value }}" {% if f_status == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2 d-flex gap-2">
+            <button class="btn btn-dark rounded-pill w-100"><i class="bi bi-funnel"></i> Filter</button>
+            <a href="{% url 'bill_list' %}" class="btn btn-light rounded-pill"><i class="bi bi-x-lg"></i></a>
+        </div>
+    </form>
+
+    <div class="table-responsive mt-3">
+        <table class="table table-hover mb-0">
+            <thead>
+                <tr>
+                    <th class="ps-4">Bill No</th><th>Patient</th><th>Date</th>
+                    <th class="text-end">Total (&#2547;)</th><th class="text-end">Paid (&#2547;)</th>
+                    <th class="text-end">Due (&#2547;)</th><th>Status</th><th class="text-end pe-4">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for b in bills %}
+                <tr>
+                    <td class="ps-4"><span class="ub-pill">{{ b.bill_no }}</span></td>
+                    <td>
+                        <div class="fw-semibold">{{ b.patient.name }}</div>
+                        <div class="text-muted small">{{ b.patient.patient_code }}</div>
+                    </td>
+                    <td class="small">{{ b.created_at|date:"d M Y" }}</td>
+                    <td class="text-end">{{ b.total|floatformat:2 }}</td>
+                    <td class="text-end text-success">{{ b.paid|floatformat:2 }}</td>
+                    <td class="text-end text-danger fw-semibold">{{ b.due|floatformat:2 }}</td>
+                    <td>
+                        {% if b.status == "PAID" %}<span class="badge rounded-pill text-bg-success">Paid</span>
+                        {% elif b.status == "PARTIAL" %}<span class="badge rounded-pill text-bg-warning">Partially Paid</span>
+                        {% else %}<span class="badge rounded-pill text-bg-danger">Unpaid</span>{% endif %}
+                    </td>
+                    <td class="text-end pe-4">
+                        <a href="{% url 'bill_detail' b.pk %}" class="btn btn-sm btn-light rounded-pill"><i class="bi bi-eye"></i> Open</a>
+                    </td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="8" class="text-center text-muted py-5"><i class="bi bi-receipt fs-3 d-block mb-2"></i>No bills found.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

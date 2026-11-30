@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Write Prescription{% endblock %}
+{% block page_title %}Write Prescription{% endblock %}
+
+{% block content %}
+<form method="post">
+    {% csrf_token %}
+
+    <!-- Patient & doctor summary -->
+    <div class="ub-card fade-up mb-4 text-white"
+         style="background: linear-gradient(120deg, var(--ub-navy), var(--ub-teal));">
+        <div class="p-4 row g-3 align-items-center">
+            <div class="col-md-6 d-flex align-items-center gap-3">
+                <div class="ub-avatar" style="width: 52px; height: 52px; font-size: 1.3rem; background: rgba(255,255,255,.2);">{{ appt.patient.name|first|upper }}</div>
+                <div>
+                    <div class="fw-semibold fs-5">{{ appt.patient.name }}</div>
+                    <div class="small opacity-75">{{ appt.patient.patient_code }} · {{ appt.patient.age }} yrs · {{ appt.patient.get_gender_display }}{% if appt.patient.blood_group %} · {{ appt.patient.blood_group }}{% endif %}</div>
+                </div>
+            </div>
+            <div class="col-md-6 text-md-end">
+                <div class="fw-semibold">{{ appt.doctor.name }}</div>
+                <div class="small opacity-75">Token #{{ appt.token_no }} · {{ appt.appointment_date|date:"d M Y" }} · {{ appt.get_time_slot_display }}</div>
+                {% if appt.reason %}<div class="small mt-1"><i class="bi bi-chat-left-text"></i> {{ appt.reason }}</div>{% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Diagnosis & advice -->
+        <div class="col-lg-5">
+            <div class="ub-card fade-up delay-1 h-100">
+                <div class="ub-card-header"><span><i class="bi bi-clipboard2-pulse text-secondary"></i> Clinical Notes</span></div>
+                <div class="p-4 pt-3">
+                    {% for field in form %}
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold" for="{{ field.id_for_label }}">
+                            {{ field.label }}{% if field.field.required %} <span class="text-danger">*</span>{% endif %}
+                        </label>
+                        {{ field }}
+                        {% for error in field.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Medicines -->
+        <div class="col-lg-7">
+            <div class="ub-card fade-up delay-2 h-100">
+                <div class="ub-card-header">
+                    <span><span style="font-family: serif; font-size: 1.4rem; color: var(--ub-teal);">&#8478;</span> Medicines</span>
+                    <small class="text-muted">Fill at least one row</small>
+                </div>
+                <div class="p-4 pt-3">
+                    {{ formset.management_form }}
+                    {% for error in formset.non_form_errors %}
+                    <div class="alert alert-danger py-2">Please add at least one medicine.</div>
+                    {% endfor %}
+                    <div class="table-responsive">
+                        <table class="table align-middle mb-0">
+                            <thead>
+                                <tr><th>#</th><th style="min-width: 190px;">Medicine</th><th>Dose</th><th>Duration</th><th style="min-width: 130px;">When</th></tr>
+                            </thead>
+                            <tbody>
+                            {% for f in formset %}
+                                <tr>
+                                    <td class="text-muted">{{ forloop.counter }}{% for hidden in f.hidden_fields %}{{ hidden }}{% endfor %}</td>
+                                    <td>{{ f.medicine_name }}{% for e in f.medicine_name.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</td>
+                                    <td>{{ f.dosage }}{% for e in f.dosage.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</td>
+                                    <td>{{ f.duration }}{% for e in f.duration.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</td>
+                                    <td>{{ f.instruction }}</td>
+                                </tr>
+                            {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="d-flex justify-content-end gap-2 mt-4 fade-up delay-3">
+        <a href="{% url 'appointment_list' %}" class="btn btn-light rounded-pill px-4">Cancel</a>
+        <button class="btn text-white rounded-pill px-4"
+                style="background: linear-gradient(90deg, var(--ub-teal), var(--ub-teal-light));">
+            <i class="bi bi-check2-circle"></i> Save &amp; Generate Prescription
+        </button>
+    </div>
+</form>
+{% endblock %}
