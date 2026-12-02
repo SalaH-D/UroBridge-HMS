@@ -5,7 +5,7 @@
 {% block content %}
 <!-- Welcome banner -->
 <div class="ub-card fade-up mb-4 text-white"
-     style="background: linear-gradient(120deg, var(--ub-navy), var(--ub-teal)); overflow: hidden; position: relative;">
+     style="background: linear-gradient(120deg, var(--ub-navy), var(--ub-teal)); overflow: hidden;">
     <div class="p-4 d-flex justify-content-between align-items-center">
         <div>
             <h4 class="fw-bold mb-1">Welcome back, {{ user.get_full_name|default:user.username }}!</h4>
@@ -15,15 +15,35 @@
     </div>
 </div>
 
+<!-- Smart alerts -->
+{% if alerts %}
+<div class="row g-3 mb-4">
+    {% for a in alerts %}
+    <div class="col-md-6 col-xl-3">
+        <a href="{{ a.url }}" class="text-decoration-none">
+            <div class="ub-card fade-up delay-{{ forloop.counter }} p-3 h-100 d-flex gap-3 align-items-start"
+                 style="border-left: 5px solid var(--bs-{{ a.color }});">
+                <div class="rounded-3 d-grid flex-shrink-0 text-{{ a.color }}"
+                     style="place-items: center; width: 42px; height: 42px; background: rgba(var(--bs-{{ a.color }}-rgb), .12);">
+                    <i class="bi bi-{{ a.icon }} fs-5"></i>
+                </div>
+                <div>
+                    <div class="fw-semibold text-{{ a.color }}">{{ a.title }}</div>
+                    <div class="small text-muted">{{ a.text }}</div>
+                </div>
+            </div>
+        </a>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
 <!-- Stat cards -->
 <div class="row g-4 mb-4">
     <div class="col-sm-6 col-xl-3">
         <div class="ub-card ub-stat fade-up delay-1" style="color: #0e7c86;">
             <div class="d-flex justify-content-between align-items-center">
-                <div>
-                    <div class="ub-stat-label">Patients</div>
-                    <div class="ub-stat-value" data-count="{{ total_patients }}">0</div>
-                </div>
+                <div><div class="ub-stat-label">Patients</div><div class="ub-stat-value" data-count="{{ total_patients }}">0</div></div>
                 <div class="ub-stat-icon g-teal"><i class="bi bi-people-fill"></i></div>
             </div>
         </div>
@@ -31,61 +51,114 @@
     <div class="col-sm-6 col-xl-3">
         <div class="ub-card ub-stat fade-up delay-2" style="color: #1d4e89;">
             <div class="d-flex justify-content-between align-items-center">
-                <div>
-                    <div class="ub-stat-label">Doctors</div>
-                    <div class="ub-stat-value" data-count="{{ total_doctors }}">0</div>
-                </div>
+                <div><div class="ub-stat-label">Doctors</div><div class="ub-stat-value" data-count="{{ total_doctors }}">0</div></div>
                 <div class="ub-stat-icon g-navy"><i class="bi bi-person-badge-fill"></i></div>
             </div>
         </div>
     </div>
     <div class="col-sm-6 col-xl-3">
-        <div class="ub-card ub-stat fade-up delay-3" style="color: #f4a259;">
+        <div class="ub-card ub-stat fade-up delay-3" style="color: #b83b5e;">
             <div class="d-flex justify-content-between align-items-center">
-                <div>
-                    <div class="ub-stat-label">Staff</div>
-                    <div class="ub-stat-value" data-count="{{ total_staff }}">0</div>
-                </div>
-                <div class="ub-stat-icon g-amber"><i class="bi bi-person-workspace"></i></div>
+                <div><div class="ub-stat-label">Today's Appointments</div><div class="ub-stat-value" data-count="{{ today_appointments }}">0</div></div>
+                <div class="ub-stat-icon g-rose"><i class="bi bi-calendar2-check-fill"></i></div>
             </div>
         </div>
     </div>
     <div class="col-sm-6 col-xl-3">
-        <div class="ub-card ub-stat fade-up delay-4" style="color: #b83b5e;">
+        {% if can.billing %}
+        <div class="ub-card ub-stat fade-up delay-4" style="color: #f4a259;">
             <div class="d-flex justify-content-between align-items-center">
-                <div>
-                    <div class="ub-stat-label">Departments</div>
-                    <div class="ub-stat-value" data-count="{{ total_departments }}">0</div>
-                </div>
-                <div class="ub-stat-icon g-rose"><i class="bi bi-hospital-fill"></i></div>
+                <div><div class="ub-stat-label">Today's Collection</div><div class="ub-stat-value" style="font-size: 1.5rem;">&#2547; {{ today_collection|floatformat:0 }}</div></div>
+                <div class="ub-stat-icon g-amber"><i class="bi bi-cash-stack"></i></div>
             </div>
         </div>
+        {% else %}
+        <div class="ub-card ub-stat fade-up delay-4" style="color: #f4a259;">
+            <div class="d-flex justify-content-between align-items-center">
+                <div><div class="ub-stat-label">Staff</div><div class="ub-stat-value" data-count="{{ total_staff }}">0</div></div>
+                <div class="ub-stat-icon g-amber"><i class="bi bi-person-workspace"></i></div>
+            </div>
+        </div>
+        {% endif %}
     </div>
 </div>
 
-<div class="row g-4">
-    <!-- Recent patients -->
+<!-- Charts row 1 -->
+<div class="row g-4 mb-4">
     <div class="col-lg-8">
         <div class="ub-card fade-up delay-5 h-100">
+            <div class="ub-card-header"><span><i class="bi bi-graph-up text-secondary"></i> Appointments - last 7 days</span></div>
+            <div class="p-4 pt-3"><canvas id="apptChart" height="110"></canvas></div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        {% if can.billing %}
+        <div class="ub-card fade-up delay-5 h-100">
+            <div class="ub-card-header"><span><i class="bi bi-pie-chart text-secondary"></i> Payment methods</span></div>
+            <div class="p-4 pt-3">
+                {% if chart.methods.values %}<canvas id="methodChart" height="220"></canvas>
+                {% else %}<p class="text-muted small text-center py-5 mb-0">No payments yet.</p>{% endif %}
+            </div>
+        </div>
+        {% else %}
+        <div class="ub-card fade-up delay-5 h-100">
+            <div class="ub-card-header"><span><i class="bi bi-diagram-3 text-secondary"></i> Doctors by Department</span></div>
+            <div class="p-4 pt-3">
+            {% for d in departments %}
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between small mb-1"><span class="fw-semibold">{{ d.name }}</span><span class="text-muted">{{ d.doctor_count }}</span></div>
+                    <div class="ub-progress"><div class="ub-progress-bar" data-width="{% widthratio d.doctor_count total_doctors 100 %}"></div></div>
+                </div>
+            {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Charts row 2 -->
+{% if can.billing or can.pharmacy %}
+<div class="row g-4 mb-4">
+    {% if can.billing %}
+    <div class="col-lg">
+        <div class="ub-card fade-up delay-6 h-100">
+            <div class="ub-card-header"><span><i class="bi bi-bar-chart text-secondary"></i> Revenue - last 7 days (&#2547;)</span></div>
+            <div class="p-4 pt-3"><canvas id="revenueChart" height="140"></canvas></div>
+        </div>
+    </div>
+    {% endif %}
+    {% if can.pharmacy %}
+    <div class="col-lg">
+        <div class="ub-card fade-up delay-6 h-100">
+            <div class="ub-card-header"><span><i class="bi bi-capsule text-secondary"></i> Most dispensed medicines</span></div>
+            <div class="p-4 pt-3">
+                {% if chart.top_meds.values %}<canvas id="medChart" height="140"></canvas>
+                {% else %}<p class="text-muted small text-center py-5 mb-0">No medicines dispensed yet.</p>{% endif %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endif %}
+
+<!-- Recent patients + quick actions -->
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="ub-card fade-up delay-6 h-100">
             <div class="ub-card-header">
                 <span><i class="bi bi-clock-history text-secondary"></i> Recent Patients</span>
-                <a href="{% url 'patient_list' %}" class="small text-decoration-none" style="color: var(--ub-teal);">View all <i class="bi bi-arrow-right"></i></a>
+                {% if can.view_patients %}<a href="{% url 'patient_list' %}" class="small text-decoration-none" style="color: var(--ub-teal);">View all <i class="bi bi-arrow-right"></i></a>{% endif %}
             </div>
             <div class="table-responsive mt-3">
                 <table class="table table-hover mb-0">
-                    <thead>
-                        <tr><th class="ps-4">Patient</th><th>ID</th><th>Gender</th><th>Age</th><th>Blood</th></tr>
-                    </thead>
+                    <thead><tr><th class="ps-4">Patient</th><th>ID</th><th>Gender</th><th>Age</th><th>Blood</th></tr></thead>
                     <tbody>
                     {% for p in recent_patients %}
                         <tr>
                             <td class="ps-4">
                                 <div class="d-flex align-items-center gap-2">
                                     <div class="ub-avatar" style="width: 34px; height: 34px; font-size: .85rem;">{{ p.name|first|upper }}</div>
-                                    <div>
-                                        <div class="fw-semibold">{{ p.name }}</div>
-                                        <div class="text-muted small">{{ p.phone }}</div>
-                                    </div>
+                                    <div><div class="fw-semibold">{{ p.name }}</div><div class="text-muted small">{{ p.phone }}</div></div>
                                 </div>
                             </td>
                             <td><span class="ub-pill">{{ p.patient_code }}</span></td>
@@ -101,36 +174,77 @@
             </div>
         </div>
     </div>
-
-    <!-- Departments + quick actions -->
     <div class="col-lg-4">
-        <div class="ub-card fade-up delay-5 mb-4">
-            <div class="ub-card-header"><span><i class="bi bi-diagram-3 text-secondary"></i> Doctors by Department</span></div>
-            <div class="p-4 pt-3">
-            {% for d in departments %}
-                <div class="mb-3">
-                    <div class="d-flex justify-content-between small mb-1">
-                        <span class="fw-semibold">{{ d.name }}</span>
-                        <span class="text-muted">{{ d.doctor_count }} doctor{{ d.doctor_count|pluralize }}</span>
-                    </div>
-                    <div class="ub-progress">
-                        <div class="ub-progress-bar" data-width="{% widthratio d.doctor_count total_doctors 100 %}"></div>
-                    </div>
-                </div>
-            {% empty %}
-                <p class="text-muted mb-0">No departments yet.</p>
-            {% endfor %}
-            </div>
-        </div>
-
-        <div class="ub-card fade-up delay-6">
+        <div class="ub-card fade-up delay-6 h-100">
             <div class="ub-card-header"><span><i class="bi bi-lightning-charge text-secondary"></i> Quick Actions</span></div>
             <div class="p-4 pt-3 d-grid gap-2">
-                <a href="{% url 'patient_create' %}" class="btn btn-light text-start rounded-3"><i class="bi bi-person-plus text-success me-2"></i> Register new patient</a>
-                <a href="/admin/doctors/doctor/add/" class="btn btn-light text-start rounded-3"><i class="bi bi-person-badge text-primary me-2"></i> Add a doctor</a>
-                <a href="/admin/doctors/staff/add/" class="btn btn-light text-start rounded-3"><i class="bi bi-person-workspace text-warning me-2"></i> Add staff member</a>
+                {% if can.edit_patients %}<a href="{% url 'patient_create' %}" class="btn btn-light text-start rounded-3"><i class="bi bi-person-plus text-success me-2"></i> Register new patient</a>{% endif %}
+                {% if can.book_appointments %}<a href="{% url 'appointment_create' %}" class="btn btn-light text-start rounded-3"><i class="bi bi-calendar-plus text-primary me-2"></i> Book appointment</a>{% endif %}
+                {% if can.view_appointments %}<a href="{% url 'appointment_list' %}" class="btn btn-light text-start rounded-3"><i class="bi bi-list-check text-info me-2"></i> Today's appointments</a>{% endif %}
+                {% if can.pharmacy %}<a href="{% url 'dispense_list' %}" class="btn btn-light text-start rounded-3"><i class="bi bi-bag-check text-danger me-2"></i> Dispense medicines</a>
+                <a href="{% url 'stock_in_create' %}" class="btn btn-light text-start rounded-3"><i class="bi bi-box-arrow-in-down text-dark me-2"></i> Receive stock</a>{% endif %}
+                {% if can.billing %}<a href="{% url 'bill_list' %}" class="btn btn-light text-start rounded-3"><i class="bi bi-receipt text-warning me-2"></i> Billing</a>{% endif %}
             </div>
         </div>
     </div>
 </div>
+
+<!-- Chart data from Django -->
+{{ chart|json_script:"chart-data" }}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+    const data = JSON.parse(document.getElementById('chart-data').textContent);
+    const teal = '#0e7c86', tealLight = '#13a3a8', navy = '#1d4e89', amber = '#f4a259', rose = '#b83b5e';
+    Chart.defaults.font.family = "'Poppins', sans-serif";
+    Chart.defaults.color = '#6c7a89';
+    Chart.defaults.plugins.legend.display = false;
+
+    function draw(id, config) {
+        const el = document.getElementById(id);
+        if (el) { new Chart(el, config); }
+    }
+
+    // 1. Appointments line
+    draw('apptChart', {
+        type: 'line',
+        data: {
+            labels: data.labels,
+            datasets: [{
+                data: data.appointments, borderColor: teal, backgroundColor: 'rgba(14,124,134,.12)',
+                fill: true, tension: .4, borderWidth: 3, pointRadius: 5, pointBackgroundColor: '#fff', pointBorderWidth: 2,
+            }],
+        },
+        options: { scales: { y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: '#eef2f5' } }, x: { grid: { display: false } } } },
+    });
+
+    // 2. Revenue bar
+    if (data.revenue) {
+        draw('revenueChart', {
+            type: 'bar',
+            data: { labels: data.labels, datasets: [{ data: data.revenue, backgroundColor: navy, borderRadius: 8, maxBarThickness: 38 }] },
+            options: { scales: { y: { beginAtZero: true, grid: { color: '#eef2f5' } }, x: { grid: { display: false } } } },
+        });
+    }
+
+    // 3. Payment methods doughnut
+    if (data.methods) {
+        draw('methodChart', {
+            type: 'doughnut',
+            data: {
+                labels: data.methods.labels,
+                datasets: [{ data: data.methods.values, backgroundColor: [teal, amber, navy, rose, tealLight], borderWidth: 0 }],
+            },
+            options: { cutout: '68%', plugins: { legend: { display: true, position: 'bottom' } } },
+        });
+    }
+
+    // 4. Top medicines horizontal bar
+    if (data.top_meds) {
+        draw('medChart', {
+            type: 'bar',
+            data: { labels: data.top_meds.labels, datasets: [{ data: data.top_meds.values, backgroundColor: amber, borderRadius: 8, maxBarThickness: 26 }] },
+            options: { indexAxis: 'y', scales: { x: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: '#eef2f5' } }, y: { grid: { display: false } } } },
+        });
+    }
+</script>
 {% endblock %}
