@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}Dispense{% endblock %}
+{% block page_title %}Dispense Medicines{% endblock %}
+
+{% block content %}
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <div class="ub-card ub-stat fade-up" style="color: #b83b5e;">
+            <div class="d-flex justify-content-between align-items-center">
+                <div><div class="ub-stat-label">Pending prescriptions</div><div class="ub-stat-value" data-count="{{ pending|length }}">0</div></div>
+                <div class="ub-stat-icon g-rose"><i class="bi bi-hourglass-split"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="ub-card ub-stat fade-up delay-1" style="color: #0e7c86;">
+            <div class="d-flex justify-content-between align-items-center">
+                <div><div class="ub-stat-label">Dispensed today</div><div class="ub-stat-value" data-count="{{ today_count }}">0</div></div>
+                <div class="ub-stat-icon g-teal"><i class="bi bi-bag-check-fill"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="ub-card ub-stat fade-up delay-2" style="color: #f4a259;">
+            <div class="d-flex justify-content-between align-items-center">
+                <div><div class="ub-stat-label">Medicine sales today</div><div class="ub-stat-value" style="font-size: 1.5rem;">&#2547; {{ today_value|floatformat:2 }}</div></div>
+                <div class="ub-stat-icon g-amber"><i class="bi bi-cash-coin"></i></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Pending -->
+<div class="ub-card fade-up delay-3 mb-4">
+    <div class="ub-card-header"><span><i class="bi bi-file-earmark-medical text-secondary"></i> Pending Prescriptions</span></div>
+    <div class="table-responsive mt-3">
+        <table class="table table-hover mb-0">
+            <thead><tr><th class="ps-4">Date</th><th>Patient</th><th>Doctor</th><th>Medicines prescribed</th><th class="text-end pe-4">Action</th></tr></thead>
+            <tbody>
+            {% for rx in pending %}
+                <tr>
+                    <td class="ps-4 small">{{ rx.created_at|date:"d M Y" }}</td>
+                    <td><div class="fw-semibold">{{ rx.appointment.patient.name }}</div><div class="text-muted small">{{ rx.appointment.patient.patient_code }}</div></td>
+                    <td class="small">{{ rx.appointment.doctor.name }}</td>
+                    <td class="small">
+                        {% for item in rx.items.all %}{{ item.medicine_name }}{% if not forloop.last %}, {% endif %}{% endfor %}
+                    </td>
+                    <td class="text-end pe-4">
+                        <a href="{% url 'dispense_create' rx.pk %}" class="btn btn-sm text-white rounded-pill px-3"
+                           style="background: linear-gradient(90deg, var(--ub-teal), var(--ub-teal-light));">
+                            <i class="bi bi-bag-plus"></i> Dispense
+                        </a>
+                    </td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="5" class="text-center text-muted py-4"><i class="bi bi-check2-all fs-4 d-block mb-1"></i>All prescriptions have been dispensed.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Recent -->
+<div class="ub-card fade-up delay-4">
+    <div class="ub-card-header"><span><i class="bi bi-clock-history text-secondary"></i> Recently Dispensed</span></div>
+    <div class="table-responsive mt-3">
+        <table class="table table-hover mb-0">
+            <thead><tr><th class="ps-4">Date</th><th>Patient</th><th>Medicines</th><th class="text-end">Total (&#2547;)</th><th>Bill</th><th class="pe-4">By</th></tr></thead>
+            <tbody>
+            {% for d in recent %}
+                <tr>
+                    <td class="ps-4 small">{{ d.dispensed_at|date:"d M Y" }}<div class="text-muted">{{ d.dispensed_at|date:"h:i A" }}</div></td>
+                    <td class="fw-semibold">{{ d.patient.name }}</td>
+                    <td class="small">
+                        {% for item in d.items.all %}<div>{{ item.medicine.name }} <span class="text-muted">x {{ item.quantity }}</span></div>{% endfor %}
+                    </td>
+                    <td class="text-end fw-semibold">{{ d.total|floatformat:2 }}</td>
+                    <td>
+                        {% if d.bill %}
+                            {% if can.billing %}<a href="{% url 'bill_detail' d.bill.pk %}" class="ub-pill text-decoration-none">{{ d.bill.bill_no }}</a>
+                            {% else %}<span class="ub-pill">{{ d.bill.bill_no }}</span>{% endif %}
+                        {% else %}-{% endif %}
+                    </td>
+                    <td class="pe-4 small">{{ d.dispensed_by.username|default:"-" }}</td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="6" class="text-center text-muted py-4">Nothing dispensed yet.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

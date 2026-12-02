@@ -48,3 +48,37 @@ class StockInForm(forms.ModelForm):
         if date <= timezone.localdate():
             raise forms.ValidationError("You cannot receive a batch that is already expired.")
         return date
+
+
+class MedicineChoiceField(forms.ModelChoiceField):
+    def label_from_instance(self, obj):
+        return f"{obj.name}  |  stock {obj.stock_quantity}  |  Tk {obj.unit_price}"
+
+
+class DispenseLineForm(forms.Form):
+    medicine = MedicineChoiceField(
+        queryset=Medicine.objects.none(), required=False, empty_label="- Not dispensed -",
+        widget=forms.Select(attrs={"class": "form-select"}),
+    )
+    quantity = forms.IntegerField(
+        min_value=1, required=False,
+        widget=forms.NumberInput(attrs={"class": "form-control", "placeholder": "Qty"}),
+    )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # Only medicines that are in stock and not expired can be dispensed.
+        self.fields["medicine"].queryset = Medicine.objects.filter(
+            stock_quantity__gt=0, expiry_date__gte=timezone.localdate()
+        )
+
+    def clean(self):
+        cleaned = super().clean()
+        med = cleaned.get("medicine")
+        qty = cleaned.get("quantity")
+        if med:
+            if not qty:
+                self.add_error("quantity", "Enter the quantity.")
+            elif qty > med.stock_quantity:
+                self.add_error("quantity", f"Only {med.stock_quantity} in stock.")
+        return cleaned
