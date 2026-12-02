@@ -20,4 +20,7 @@ PERMISSIONS = {
     "view_lab": {ADMIN, DOCTOR, LAB_TECH, RECEPTIONIST, NURSE},
     "order_lab": {ADMIN, DOCTOR, RECEPTIONIST},
     "lab": {ADMIN, LAB_TECH},
+    "view_ipd": {ADMIN, RECEPTIONIST, NURSE, DOCTOR},
+    "admit": {ADMIN, RECEPTIONIST, NURSE},
+    "discharge": {ADMIN, DOCTOR, NURSE},
 }

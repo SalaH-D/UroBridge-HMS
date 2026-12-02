@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}{{ adm.admission_no }}{% endblock %}
+{% block page_title %}Admission {{ adm.admission_no }}{% endblock %}
+
+{% block content %}
+<div class="ub-card fade-up mb-4 text-white" style="background: linear-gradient(120deg, var(--ub-navy), var(--ub-teal));">
+    <div class="p-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+            <div class="fs-5 fw-semibold">{{ adm.patient.name }}</div>
+            <div class="small opacity-75">{{ adm.patient.patient_code }} · {{ adm.patient.age }} yrs · {{ adm.patient.get_gender_display }}{% if adm.patient.blood_group %} · {{ adm.patient.blood_group }}{% endif %}</div>
+        </div>
+        <div class="text-end">
+            {% if adm.status == "ADMITTED" %}<span class="badge rounded-pill text-bg-danger fs-6">Admitted</span>
+            {% else %}<span class="badge rounded-pill text-bg-success fs-6">Discharged</span>{% endif %}
+            <div class="small opacity-75 mt-1">{{ adm.bed }}</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="ub-card fade-up delay-1 h-100">
+            <div class="ub-card-header"><span><i class="bi bi-info-circle text-secondary"></i> Admission details</span></div>
+            <ul class="list-group list-group-flush mt-2">
+                <li class="list-group-item d-flex justify-content-between"><span class="text-muted">Ward</span><span>{{ adm.bed.ward.name }}</span></li>
+                <li class="list-group-item d-flex justify-content-between"><span class="text-muted">Bed</span><span>{{ adm.bed.bed_number }}</span></li>
+                <li class="list-group-item d-flex justify-content-between"><span class="text-muted">Attending doctor</span><span>{{ adm.doctor.name|default:"-" }}</span></li>
+                <li class="list-group-item d-flex justify-content-between"><span class="text-muted">Admitted</span><span>{{ adm.admitted_at|date:"d M Y, h:i A" }}</span></li>
+                {% if adm.discharged_at %}
+                <li class="list-group-item d-flex justify-content-between"><span class="text-muted">Discharged</span><span>{{ adm.discharged_at|date:"d M Y, h:i A" }}</span></li>
+                {% endif %}
+                <li class="list-group-item d-flex justify-content-between"><span class="text-muted">Days</span><span class="fw-semibold">{{ adm.days }}</span></li>
+                <li class="list-group-item d-flex justify-content-between"><span class="text-muted">Bed charge</span>
+                    <span class="fw-semibold">&#2547; {{ adm.bed_charge|floatformat:2 }}{% if adm.status == "ADMITTED" %} <small class="text-muted">(so far)</small>{% endif %}</span></li>
+                <li class="list-group-item"><div class="text-muted small">Reason for admission</div>{{ adm.reason }}</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        {% if adm.status == "ADMITTED" %}
+            {% if can.discharge %}
+            <div class="ub-card fade-up delay-2">
+                <div class="ub-card-header"><span><i class="bi bi-box-arrow-right text-secondary"></i> Discharge patient</span></div>
+                <form method="post" action="{% url 'admission_discharge' adm.pk %}" class="p-4 pt-3">
+                    {% csrf_token %}
+                    <label class="form-label small fw-semibold" for="{{ form.discharge_summary.id_for_label }}">Discharge summary <span class="text-danger">*</span></label>
+                    {{ form.discharge_summary }}
+                    {% for e in form.discharge_summary.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+                    <div class="alert alert-warning small mt-3 mb-0 rounded-3">
+                        <i class="bi bi-info-circle"></i> The bed will be freed and a bed charge of
+                        <b>{{ adm.days }} day(s) × &#2547;{{ adm.bed.ward.daily_charge|floatformat:0 }}</b> will be added to a new bill.
+                    </div>
+                    <div class="d-flex justify-content-end mt-3">
+                        <button class="btn btn-danger rounded-pill px-4"><i class="bi bi-box-arrow-right"></i> Discharge</button>
+                    </div>
+                </form>
+            </div>
+            {% else %}
+            <div class="ub-card fade-up delay-2 p-4 text-muted">The patient is in hospital. A doctor or nurse can discharge them.</div>
+            {% endif %}
+        {% else %}
+            <div class="ub-card fade-up delay-2">
+                <div class="ub-card-header"><span><i class="bi bi-file-earmark-text text-secondary"></i> Discharge summary</span></div>
+                <div class="p-4 pt-3">
+                    <div class="mb-3">{{ adm.discharge_summary|linebreaksbr }}</div>
+                    <div class="d-flex gap-2">
+                        <a href="{% url 'discharge_summary' adm.pk %}" target="_blank" class="btn btn-success rounded-pill px-3"><i class="bi bi-printer"></i> Print summary</a>
+                        {% if adm.bill and can.billing %}
+                        <a href="{% url 'bill_detail' adm.bill.pk %}" class="btn btn-light rounded-pill px-3"><i class="bi bi-receipt"></i> Bill {{ adm.bill.bill_no }}</a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

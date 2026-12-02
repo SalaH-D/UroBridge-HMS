@@ -152,6 +152,11 @@
                 <i class="bi bi-bag-check-fill"></i> Dispense
             </a>
             {% endif %}          
+                        {% if can.view_ipd %}
+            <a href="{% url 'bed_board' %}" class="{% if 'bed' in request.resolver_match.url_name or 'admission' in request.resolver_match.url_name %}active{% endif %}">
+                <i class="bi bi-hospital-fill"></i> Wards &amp; Beds
+            </a>
+            {% endif %}
              {% if can.view_lab %}
             <a href="{% url 'lab_list' %}" class="{% if 'lab_' in request.resolver_match.url_name %}active{% endif %}">
                 <i class="bi bi-clipboard2-pulse-fill"></i> Lab Reports

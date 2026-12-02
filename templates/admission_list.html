@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Admissions{% endblock %}
+{% block page_title %}Admissions{% endblock %}
+
+{% block content %}
+<div class="ub-card fade-up">
+    <div class="p-4 pb-0 d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div class="d-flex gap-2">
+            <a href="?status=ADMITTED&q={{ q }}" class="btn btn-sm rounded-pill {% if status == 'ADMITTED' %}btn-danger{% else %}btn-light{% endif %}">Currently admitted</a>
+            <a href="?status=DISCHARGED&q={{ q }}" class="btn btn-sm rounded-pill {% if status == 'DISCHARGED' %}btn-success{% else %}btn-light{% endif %}">Discharged</a>
+            <a href="?status=&q={{ q }}" class="btn btn-sm rounded-pill {% if not status %}btn-dark{% else %}btn-light{% endif %}">All</a>
+        </div>
+        <div class="d-flex gap-2">
+            <form method="get" class="d-flex gap-2">
+                <input type="hidden" name="status" value="{{ status }}">
+                <input type="text" name="q" value="{{ q }}" class="form-control rounded-pill px-3" placeholder="Admission no or patient">
+                <button class="btn btn-outline-secondary rounded-pill"><i class="bi bi-search"></i></button>
+            </form>
+            <a href="{% url 'bed_board' %}" class="btn btn-light rounded-pill px-3 text-nowrap"><i class="bi bi-grid-3x3-gap"></i> Bed Board</a>
+        </div>
+    </div>
+    <div class="table-responsive mt-3">
+        <table class="table table-hover mb-0">
+            <thead><tr><th class="ps-4">Admission</th><th>Patient</th><th>Ward / Bed</th><th>Doctor</th><th>Admitted</th><th>Days</th><th>Status</th><th class="text-end pe-4">Action</th></tr></thead>
+            <tbody>
+            {% for a in admissions %}
+                <tr>
+                    <td class="ps-4"><span class="ub-pill">{{ a.admission_no }}</span></td>
+                    <td><div class="fw-semibold">{{ a.patient.name }}</div><div class="text-muted small">{{ a.patient.patient_code }}</div></td>
+                    <td class="small">{{ a.bed.ward.name }}<div class="text-muted">Bed {{ a.bed.bed_number }}</div></td>
+                    <td class="small">{{ a.doctor.name|default:"-" }}</td>
+                    <td class="small">{{ a.admitted_at|date:"d M Y" }}</td>
+                    <td>{{ a.days }}</td>
+                    <td>{% if a.status == "ADMITTED" %}<span class="badge rounded-pill text-bg-danger">Admitted</span>{% else %}<span class="badge rounded-pill text-bg-success">Discharged</span>{% endif %}</td>
+                    <td class="text-end pe-4"><a href="{% url 'admission_detail' a.pk %}" class="btn btn-sm btn-light rounded-pill"><i class="bi bi-eye"></i> Open</a></td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="8" class="text-center text-muted py-5"><i class="bi bi-hospital fs-3 d-block mb-2"></i>No admissions found.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}Wards & Beds{% endblock %}
+{% block page_title %}Wards &amp; Beds{% endblock %}
+
+{% block extra_head %}
+<style>
+    .bed-tile { display: block; text-align: center; border-radius: 14px; padding: 14px 8px; text-decoration: none;
+                border: 2px solid; transition: transform .2s, box-shadow .2s; min-height: 118px; }
+    .bed-tile:hover { transform: translateY(-4px); box-shadow: 0 10px 20px rgba(11,37,69,.1); }
+    .bed-tile .bed-no { font-weight: 700; font-size: .9rem; }
+    .bed-tile i { font-size: 1.7rem; display: block; margin: 4px 0; }
+    .bed-tile .who { font-size: .75rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .bed-tile .tiny { font-size: .68rem; opacity: .8; }
+    .available { border-color: #c8ecd4; background: #f1fbf4; color: #198754; }
+    .occupied { border-color: #f5c2c7; background: #fdf1f2; color: #b02a37; }
+    .maintenance { border-color: #dee2e6; background: #f8f9fa; color: #6c757d; cursor: default; }
+    .legend span { display: inline-block; width: 12px; height: 12px; border-radius: 4px; margin-right: 4px; vertical-align: -1px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row g-4 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="ub-card ub-stat fade-up" style="color: #1d4e89;">
+            <div class="d-flex justify-content-between align-items-center">
+                <div><div class="ub-stat-label">Total beds</div><div class="ub-stat-value" data-count="{{ total }}">0</div></div>
+                <div class="ub-stat-icon g-navy"><i class="bi bi-hospital"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="ub-card ub-stat fade-up delay-1" style="color: #b83b5e;">
+            <div class="d-flex justify-content-between align-items-center">
+                <div><div class="ub-stat-label">Occupied</div><div class="ub-stat-value" data-count="{{ occupied }}">0</div></div>
+                <div class="ub-stat-icon g-rose"><i class="bi bi-person-fill"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="ub-card ub-stat fade-up delay-2" style="color: #0e7c86;">
+            <div class="d-flex justify-content-between align-items-center">
+                <div><div class="ub-stat-label">Available</div><div class="ub-stat-value" data-count="{{ available }}">0</div></div>
+                <div class="ub-stat-icon g-teal"><i class="bi bi-check2-circle"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="ub-card ub-stat fade-up delay-3" style="color: #f4a259;">
+            <div class="d-flex justify-content-between align-items-center">
+                <div><div class="ub-stat-label">Occupancy</div><div class="ub-stat-value">{{ occupancy }}%</div></div>
+                <div class="ub-stat-icon g-amber"><i class="bi bi-speedometer2"></i></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3 fade-up delay-3">
+    <div class="legend small text-muted">
+        <span style="background:#c8ecd4"></span>Available &nbsp;
+        <span style="background:#f5c2c7"></span>Occupied &nbsp;
+        <span style="background:#dee2e6"></span>Maintenance
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'admission_list' %}" class="btn btn-light rounded-pill px-3"><i class="bi bi-list-ul"></i> Admissions</a>
+        {% if can.admit %}
+        <a href="{% url 'admission_create' %}" class="btn text-white rounded-pill px-3"
+           style="background: linear-gradient(90deg, var(--ub-teal), var(--ub-teal-light));"><i class="bi bi-person-plus"></i> Admit Patient</a>
+        {% endif %}
+    </div>
+</div>
+
+{% for ward in wards %}
+<div class="ub-card fade-up delay-4 mb-4">
+    <div class="ub-card-header">
+        <span>
+            <i class="bi bi-door-open text-secondary"></i> {{ ward.name }}
+            <span class="ub-pill ms-1">{{ ward.get_ward_type_display }}</span>
+            {% if ward.floor %}<small class="text-muted ms-1">{{ ward.floor }}</small>{% endif %}
+        </span>
+        <span class="small text-muted">&#2547; {{ ward.daily_charge|floatformat:0 }}/day · <b>{{ ward.occupied_count }}/{{ ward.beds.all|length }}</b> occupied</span>
+    </div>
+    <div class="p-4 pt-3 row g-3">
+        {% for bed in ward.beds.all %}
+        <div class="col-6 col-md-3 col-xl-2">
+            {% with adm=bed.current_admission %}
+            {% if bed.status == "OCCUPIED" and adm %}
+                <a href="{% url 'admission_detail' adm.pk %}" class="bed-tile occupied" title="{{ adm.patient.name }}">
+                    <div class="bed-no">{{ bed.bed_number }}</div>
+                    <i class="bi bi-person-fill"></i>
+                    <div class="who">{{ adm.patient.name }}</div>
+                    <div class="tiny">Day {{ adm.days }}</div>
+                </a>
+            {% elif bed.status == "MAINTENANCE" %}
+                <div class="bed-tile maintenance">
+                    <div class="bed-no">{{ bed.bed_number }}</div>
+                    <i class="bi bi-tools"></i>
+                    <div class="tiny">Maintenance</div>
+                </div>
+            {% else %}
+                <a {% if can.admit %}href="{% url 'admission_create' %}?bed={{ bed.pk }}"{% endif %} class="bed-tile available">
+                    <div class="bed-no">{{ bed.bed_number }}</div>
+                    <i class="bi bi-plus-circle"></i>
+                    <div class="tiny">Available</div>
+                </a>
+            {% endif %}
+            {% endwith %}
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endfor %}
+{% endblock %}
