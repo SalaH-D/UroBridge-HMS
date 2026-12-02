@@ -142,7 +142,7 @@ def assess(symptoms, age=None, gender="", history=None):
             "matched": [SYMPTOMS[key] for key in weights if key in symptoms],
             "urgency_info": URGENCY[cond["urgency"]],
         })
-
+    results = [r for r in results if r["match"] >= 20]
     results.sort(key=lambda r: r["match"], reverse=True)
     top = results[:3]
     flags = _red_flags(symptoms, history)

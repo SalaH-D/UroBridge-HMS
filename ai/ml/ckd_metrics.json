@@ -1,0 +1,77 @@
+{
+  "dataset": "UCI Chronic Kidney Disease (id 336)",
+  "patients": 400,
+  "ckd_cases": 250,
+  "features": [
+    "Age",
+    "Blood pressure",
+    "Random blood glucose",
+    "Blood urea",
+    "Serum creatinine",
+    "Sodium",
+    "Potassium",
+    "Haemoglobin",
+    "Hypertension",
+    "Diabetes"
+  ],
+  "cv_roc_auc": {
+    "Logistic Regression": 0.9946,
+    "Random Forest": 0.9981
+  },
+  "model_name": "Random Forest",
+  "test": {
+    "accuracy": 0.9875,
+    "precision": 1.0,
+    "recall": 0.98,
+    "f1": 0.9899,
+    "roc_auc": 1.0,
+    "confusion_matrix": {
+      "tn": 30,
+      "fp": 0,
+      "fn": 1,
+      "tp": 49
+    }
+  },
+  "feature_importance": [
+    {
+      "feature": "Haemoglobin",
+      "weight": 0.3798
+    },
+    {
+      "feature": "Serum creatinine",
+      "weight": 0.2295
+    },
+    {
+      "feature": "Hypertension",
+      "weight": 0.1002
+    },
+    {
+      "feature": "Diabetes",
+      "weight": 0.0751
+    },
+    {
+      "feature": "Blood urea",
+      "weight": 0.0718
+    },
+    {
+      "feature": "Random blood glucose",
+      "weight": 0.0424
+    },
+    {
+      "feature": "Sodium",
+      "weight": 0.0371
+    },
+    {
+      "feature": "Blood pressure",
+      "weight": 0.0228
+    },
+    {
+      "feature": "Potassium",
+      "weight": 0.0209
+    },
+    {
+      "feature": "Age",
+      "weight": 0.0204
+    }
+  ]
+}
