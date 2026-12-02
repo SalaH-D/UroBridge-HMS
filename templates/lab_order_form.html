@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Order Lab Tests{% endblock %}
+{% block page_title %}Order Lab Tests{% endblock %}
+
+{% block extra_head %}
+<style>
+    .test-option { cursor: pointer; border: 2px solid transparent; }
+    .test-option:has(input:checked) { border-color: var(--ub-teal); background: rgba(14,124,134,.06); }
+    .test-option input { margin-top: 4px; accent-color: var(--ub-teal); }
+</style>
+{% endblock %}
+
+{% block content %}
+<form method="post">
+    {% csrf_token %}
+    <div class="ub-card fade-up mb-4">
+        <div class="p-4 border-bottom d-flex align-items-center gap-3">
+            <div class="ub-stat-icon g-teal"><i class="bi bi-clipboard2-pulse"></i></div>
+            <div>
+                <h5 class="mb-0 fw-semibold">New Lab Order</h5>
+                <small class="text-muted">{% if appt %}For appointment Token #{{ appt.token_no }} on {{ appt.appointment_date|date:"d M Y" }}. {% endif %}Test charges will be added to the patient's bill.</small>
+            </div>
+        </div>
+        <div class="p-4 row g-3">
+            <div class="col-md-6">
+                <label class="form-label small fw-semibold">Patient <span class="text-danger">*</span></label>
+                {{ form.patient }}
+                {% for e in form.patient.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+            </div>
+            <div class="col-md-6">
+                <label class="form-label small fw-semibold">Referred by</label>
+                {{ form.doctor }}
+            </div>
+        </div>
+    </div>
+
+    <div class="ub-card fade-up delay-1">
+        <div class="ub-card-header">
+            <span><i class="bi bi-list-check text-secondary"></i> Select tests</span>
+            <span class="ub-pill fs-6">Total: Tk <span id="total">0</span></span>
+        </div>
+        <div class="p-4 pt-3">
+            {% for e in form.tests.errors %}<div class="alert alert-danger py-2">{{ e }}</div>{% endfor %}
+            <div class="row g-2">
+            {% for cb in form.tests %}
+                <div class="col-md-6 col-xl-4">
+                    <label class="test-option ub-card p-3 d-flex gap-2 align-items-start h-100 mb-0" for="{{ cb.id_for_label }}">
+                        {{ cb.tag }}
+                        <span class="small fw-semibold">{{ cb.choice_label }}</span>
+                    </label>
+                </div>
+            {% endfor %}
+            </div>
+        </div>
+        <div class="p-4 pt-0 d-flex justify-content-end gap-2">
+            <a href="{% url 'lab_list' %}" class="btn btn-light rounded-pill px-4">Cancel</a>
+            <button class="btn text-white rounded-pill px-4" style="background: linear-gradient(90deg, var(--ub-teal), var(--ub-teal-light));">
+                <i class="bi bi-check2-circle"></i> Place Order
+            </button>
+        </div>
+    </div>
+</form>
+
+<script>
+    // Live total of the selected tests
+    function updateTotal() {
+        let total = 0;
+        document.querySelectorAll('.test-option input:checked').forEach(function (cb) {
+            const match = cb.closest('label').textContent.match(/Tk\s*([\d.]+)/);
+            if (match) { total += parseFloat(match[1]); }
+        });
+        document.getElementById('total').textContent = total.toLocaleString();
+    }
+    document.querySelectorAll('.test-option input').forEach(cb => cb.addEventListener('change', updateTotal));
+    updateTotal();
+</script>
+{% endblock %}

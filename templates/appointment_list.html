@@ -80,7 +80,10 @@
                         {% elif a.status == "COMPLETED" %}<span class="badge rounded-pill text-bg-success">Completed</span>
                         {% else %}<span class="badge rounded-pill text-bg-secondary">Cancelled</span>{% endif %}
                     </td>
-                                       <td class="text-end pe-4">
+                    <td class="text-end pe-4">
+                        {% if can.order_lab and a.status != "CANCELLED" %}
+                        <a href="{% url 'lab_order_create' %}?appointment={{ a.pk }}" class="btn btn-sm btn-outline-primary rounded-pill" title="Order lab tests"><i class="bi bi-clipboard2-pulse"></i></a>
+                        {% endif %}
                         {% if a.status != "CANCELLED" %}
                             {% if a.bill %}
                             <a href="{% url 'bill_detail' a.bill.pk %}" class="btn btn-sm btn-outline-secondary rounded-pill" title="View bill"><i class="bi bi-receipt"></i></a>
@@ -111,7 +114,7 @@
                         {% elif a.status == "CANCELLED" %}
                         <span class="text-muted small">-</span>
                         {% endif %}
-                    </td>
+                    </td>>
                 </tr>
             {% empty %}
                 <tr>

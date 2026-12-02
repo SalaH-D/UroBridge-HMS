@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Enter Result{% endblock %}
+{% block page_title %}Enter Lab Result{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-9">
+        <div class="ub-card fade-up mb-4 text-white" style="background: linear-gradient(120deg, var(--ub-navy), var(--ub-teal));">
+            <div class="p-4 d-flex flex-wrap justify-content-between gap-3">
+                <div>
+                    <div class="small opacity-75">{{ r.report_no }}</div>
+                    <div class="fs-5 fw-semibold">{{ r.test.name }}</div>
+                    {% if r.test.normal_range %}<div class="small opacity-75">Normal range: {{ r.test.normal_range }}</div>{% endif %}
+                </div>
+                <div class="text-end">
+                    <div class="fw-semibold">{{ r.patient.name }}</div>
+                    <div class="small opacity-75">{{ r.patient.patient_code }} · {{ r.patient.age }} yrs · {{ r.patient.get_gender_display }}</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="ub-card fade-up delay-1">
+            <form method="post" enctype="multipart/form-data" class="p-4">
+                {% csrf_token %}
+                {% for error in form.non_field_errors %}<div class="alert alert-danger py-2">{{ error }}</div>{% endfor %}
+                {% for field in form %}
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% for e in field.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+                </div>
+                {% endfor %}
+                <div class="d-flex justify-content-end gap-2 mt-4">
+                    <a href="{% url 'lab_list' %}" class="btn btn-light rounded-pill px-4">Cancel</a>
+                    <button class="btn text-white rounded-pill px-4" style="background: linear-gradient(90deg, var(--ub-teal), var(--ub-teal-light));">
+                        <i class="bi bi-check2-circle"></i> Save &amp; Complete
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

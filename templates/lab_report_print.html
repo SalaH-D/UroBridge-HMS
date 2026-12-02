@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>{{ r.report_no }} - {{ r.patient.name }} | UTFB Lab</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        body { font-family: 'Poppins', sans-serif; background: #e9eef3; color: #1f2d3d; }
+        .lr-page { max-width: 800px; margin: 24px auto; background: #fff; border-radius: 12px; padding: 36px 44px; box-shadow: 0 10px 30px rgba(11,37,69,.12); }
+        .lr-header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 3px solid #0e7c86; padding-bottom: 14px; }
+        .lr-logo { width: 50px; height: 50px; border-radius: 12px; color: #fff; font-size: 1.4rem; background: linear-gradient(135deg, #13a3a8, #f4a259); display: grid; place-items: center; }
+        .lr-org { font-weight: 700; color: #0b2545; line-height: 1.25; }
+        .lr-small { font-size: .8rem; color: #6c7a89; }
+        .lr-title { font-weight: 700; color: #0e7c86; letter-spacing: .1em; text-transform: uppercase; }
+        .lr-info { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 26px; background: #f2f7f8; border-radius: 10px; padding: 14px 18px; margin: 18px 0; font-size: .88rem; }
+        .lr-info b { color: #0b2545; }
+        .lr-label { font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; color: #0e7c86; font-weight: 600; margin-bottom: 4px; }
+        .lr-result { border: 1px solid #dde5ec; border-radius: 10px; padding: 16px; font-size: 1rem; min-height: 80px; }
+        .lr-sign { border-top: 1px solid #1f2d3d; padding-top: 4px; width: 200px; text-align: center; font-size: .85rem; }
+        @page { size: A4; margin: 12mm; }
+        @media print {
+            body { background: #fff; }
+            .no-print { display: none !important; }
+            .lr-page { box-shadow: none; margin: 0; max-width: 100%; border-radius: 0; padding: 10px 20px; }
+        }
+    </style>
+</head>
+<body>
+<div class="no-print text-center pt-3">
+    <button onclick="window.print()" class="btn text-white rounded-pill px-4" style="background: linear-gradient(90deg, #0e7c86, #13a3a8);">
+        <i class="bi bi-printer"></i> Print Report
+    </button>
+    <a href="{% url 'lab_list' %}" class="btn btn-light rounded-pill px-4"><i class="bi bi-arrow-left"></i> Back to Lab</a>
+</div>
+
+<div class="lr-page">
+    <div class="lr-header">
+        <div class="d-flex gap-3">
+            <div class="lr-logo"><i class="bi bi-droplet-half"></i></div>
+            <div>
+                <div class="lr-org">Urology Transplantation Foundation of Bangladesh (UTFB)</div>
+                <div class="lr-small">Department of Laboratory Medicine & Imaging</div>
+                <div class="lr-small">57/9 Artisan Centre, Panthapath, Dhaka · +88-02-48122783</div>
+            </div>
+        </div>
+        <div class="text-end">
+            <div class="lr-title">Lab Report</div>
+            <div class="lr-small">{{ r.report_no }}</div>
+        </div>
+    </div>
+
+    <div class="lr-info">
+        <div><b>Patient:</b> {{ r.patient.name }}</div>
+        <div><b>Patient ID:</b> {{ r.patient.patient_code }}</div>
+        <div><b>Age / Sex:</b> {{ r.patient.age }} yrs / {{ r.patient.get_gender_display }}</div>
+        <div><b>Referred by:</b> {{ r.doctor.name|default:"Self" }}</div>
+        <div><b>Sample collected:</b> {{ r.collected_at|date:"d M Y, h:i A" }}</div>
+        <div><b>Reported:</b> {{ r.completed_at|date:"d M Y, h:i A" }}</div>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-end mb-2">
+        <div>
+            <div class="lr-label">Test</div>
+            <div class="fs-5 fw-semibold">{{ r.test.name }}</div>
+        </div>
+        {% if r.test.normal_range %}
+        <div class="text-end">
+            <div class="lr-label">Normal range</div>
+            <div class="small">{{ r.test.normal_range }}</div>
+        </div>
+        {% endif %}
+    </div>
+
+    {% if r.result %}
+    <div class="lr-label mt-3">Result</div>
+    <div class="lr-result">{{ r.result|linebreaksbr }}</div>
+    {% endif %}
+
+    {% if r.result_file %}
+    <div class="lr-label mt-4">Attached report</div>
+    {% if r.file_is_image %}
+        <img src="{{ r.result_file.url }}" alt="Report image" class="img-fluid rounded border">
+    {% else %}
+        <a href="{{ r.result_file.url }}" target="_blank" class="no-print btn btn-outline-secondary btn-sm rounded-pill"><i class="bi bi-file-earmark-pdf"></i> Open attached PDF</a>
+        <div class="lr-small">A PDF report is attached in the system.</div>
+    {% endif %}
+    {% endif %}
+
+    {% if r.remarks %}
+    <div class="lr-label mt-4">Remarks</div>
+    <div>{{ r.remarks|linebreaksbr }}</div>
+    {% endif %}
+
+    <div class="d-flex justify-content-between align-items-end mt-5 pt-5">
+        <div class="lr-sign">{{ r.reported_by.get_full_name|default:r.reported_by.username }}<br><span class="lr-small">Lab Technologist</span></div>
+        <div class="lr-sign">&nbsp;<br><span class="lr-small">Consultant Pathologist</span></div>
+    </div>
+    <div class="lr-small text-center mt-4">Generated by UroBridge · UTFB Smart HMS</div>
+</div>
+</body>
+</html>

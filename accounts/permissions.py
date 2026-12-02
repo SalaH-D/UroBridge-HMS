@@ -17,4 +17,7 @@ PERMISSIONS = {
     "view_prescriptions": {ADMIN, DOCTOR, NURSE, RECEPTIONIST, PHARMACIST},
     "billing": {ADMIN, ACCOUNTANT, RECEPTIONIST},
     "pharmacy": {ADMIN, PHARMACIST},
+    "view_lab": {ADMIN, DOCTOR, LAB_TECH, RECEPTIONIST, NURSE},
+    "order_lab": {ADMIN, DOCTOR, RECEPTIONIST},
+    "lab": {ADMIN, LAB_TECH},
 }

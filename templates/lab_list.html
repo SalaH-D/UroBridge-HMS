@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}Lab Reports{% endblock %}
+{% block page_title %}Laboratory{% endblock %}
+
+{% block content %}
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <div class="ub-card ub-stat fade-up" style="color: #6c757d;">
+            <div class="d-flex justify-content-between align-items-center">
+                <div><div class="ub-stat-label">Waiting for sample</div><div class="ub-stat-value" data-count="{{ ordered_count }}">0</div></div>
+                <div class="ub-stat-icon" style="background: linear-gradient(135deg, #6c757d, #9aa5b1);"><i class="bi bi-hourglass-split"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="ub-card ub-stat fade-up delay-1" style="color: #f4a259;">
+            <div class="d-flex justify-content-between align-items-center">
+                <div><div class="ub-stat-label">In process</div><div class="ub-stat-value" data-count="{{ collected_count }}">0</div></div>
+                <div class="ub-stat-icon g-amber"><i class="bi bi-droplet-half"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="ub-card ub-stat fade-up delay-2" style="color: #0e7c86;">
+            <div class="d-flex justify-content-between align-items-center">
+                <div><div class="ub-stat-label">Completed today</div><div class="ub-stat-value" data-count="{{ completed_today }}">0</div></div>
+                <div class="ub-stat-icon g-teal"><i class="bi bi-clipboard2-check"></i></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="ub-card fade-up delay-3">
+    <div class="p-4 pb-0 d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div class="d-flex flex-wrap gap-2">
+            <a href="?q={{ q }}" class="btn btn-sm rounded-pill {% if not status %}btn-dark{% else %}btn-light{% endif %}">All</a>
+            <a href="?status=ORDERED&q={{ q }}" class="btn btn-sm rounded-pill {% if status == 'ORDERED' %}btn-secondary{% else %}btn-light{% endif %}">Ordered</a>
+            <a href="?status=COLLECTED&q={{ q }}" class="btn btn-sm rounded-pill {% if status == 'COLLECTED' %}btn-warning{% else %}btn-light{% endif %}">Sample collected</a>
+            <a href="?status=COMPLETED&q={{ q }}" class="btn btn-sm rounded-pill {% if status == 'COMPLETED' %}btn-success{% else %}btn-light{% endif %}">Completed</a>
+        </div>
+        <div class="d-flex gap-2">
+            <form method="get" class="d-flex gap-2">
+                <input type="hidden" name="status" value="{{ status }}">
+                <input type="text" name="q" value="{{ q }}" class="form-control rounded-pill px-3" placeholder="Report no, patient or test">
+                <button class="btn btn-outline-secondary rounded-pill"><i class="bi bi-search"></i></button>
+            </form>
+            {% if can.order_lab %}
+            <a href="{% url 'lab_order_create' %}" class="btn text-white rounded-pill px-3 text-nowrap"
+               style="background: linear-gradient(90deg, var(--ub-teal), var(--ub-teal-light));">
+                <i class="bi bi-plus-lg"></i> Order Tests
+            </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="table-responsive mt-3">
+        <table class="table table-hover mb-0">
+            <thead>
+                <tr><th class="ps-4">Report</th><th>Patient</th><th>Test</th><th>Referred by</th><th>Ordered</th><th>Status</th><th class="text-end pe-4">Action</th></tr>
+            </thead>
+            <tbody>
+            {% for r in reports %}
+                <tr>
+                    <td class="ps-4"><span class="ub-pill">{{ r.report_no }}</span></td>
+                    <td><div class="fw-semibold">{{ r.patient.name }}</div><div class="text-muted small">{{ r.patient.patient_code }}</div></td>
+                    <td><div>{{ r.test.name }}</div><div class="text-muted small">{{ r.test.get_category_display }}</div></td>
+                    <td class="small">{{ r.doctor.name|default:"Self" }}</td>
+                    <td class="small">{{ r.ordered_at|date:"d M Y" }}<div class="text-muted">{{ r.ordered_at|date:"h:i A" }}</div></td>
+                    <td>
+                        {% if r.status == "ORDERED" %}<span class="badge rounded-pill text-bg-secondary">Ordered</span>
+                        {% elif r.status == "COLLECTED" %}<span class="badge rounded-pill text-bg-warning">Sample collected</span>
+                        {% else %}<span class="badge rounded-pill text-bg-success">Completed</span>{% endif %}
+                    </td>
+                    <td class="text-end pe-4">
+                        {% if r.status == "ORDERED" %}
+                            {% if can.lab %}
+                            <form method="post" action="{% url 'lab_collect' r.pk %}" class="d-inline">
+                                {% csrf_token %}
+                                <button class="btn btn-sm btn-outline-secondary rounded-pill"><i class="bi bi-droplet"></i> Collect sample</button>
+                            </form>
+                            {% else %}<span class="text-muted small">Waiting for sample</span>{% endif %}
+                        {% elif r.status == "COLLECTED" %}
+                            {% if can.lab %}
+                            <a href="{% url 'lab_result' r.pk %}" class="btn btn-sm btn-warning rounded-pill"><i class="bi bi-pencil-square"></i> Enter result</a>
+                            {% else %}<span class="text-muted small">In process</span>{% endif %}
+                        {% else %}
+                            <a href="{% url 'lab_report_view' r.pk %}" target="_blank" class="btn btn-sm btn-success rounded-pill"><i class="bi bi-file-earmark-text"></i> View report</a>
+                            {% if can.lab %}<a href="{% url 'lab_result' r.pk %}" class="btn btn-sm btn-light rounded-pill" title="Edit result"><i class="bi bi-pencil"></i></a>{% endif %}
+                        {% endif %}
+                    </td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="7" class="text-center text-muted py-5"><i class="bi bi-clipboard2-pulse fs-3 d-block mb-2"></i>No lab tests found.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
