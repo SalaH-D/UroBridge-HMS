@@ -1,5 +1,6 @@
 from datetime import timedelta
 
+from django.conf import settings
 from django.db import models
 from django.utils import timezone
 
@@ -43,3 +44,26 @@ class Medicine(models.Model):
 
     def __str__(self):
         return f"{self.name} ({self.get_form_display()})"
+
+
+class StockIn(models.Model):
+    medicine = models.ForeignKey(Medicine, on_delete=models.PROTECT, related_name="stock_entries")
+    quantity = models.PositiveIntegerField()
+    batch_no = models.CharField("Batch no.", max_length=50)
+    supplier = models.CharField(max_length=150, blank=True)
+    unit_cost = models.DecimalField("Purchase price per unit (Tk)", max_digits=8, decimal_places=2, null=True, blank=True)
+    expiry_date = models.DateField("Batch expiry date")
+    received_at = models.DateTimeField(auto_now_add=True)
+    received_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True)
+
+    class Meta:
+        ordering = ["-received_at"]
+        verbose_name = "Stock in entry"
+        verbose_name_plural = "Stock in entries"
+
+    @property
+    def total_cost(self):
+        return (self.unit_cost or 0) * self.quantity
+
+    def __str__(self):
+        return f"{self.medicine.name} +{self.quantity} (Batch {self.batch_no})"
