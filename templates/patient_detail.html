@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% block title %}{{ p.name }}{% endblock %}
+{% block page_title %}Patient Profile{% endblock %}
+
+{% block extra_head %}
+<style>
+    .timeline { position: relative; padding-left: 40px; }
+    .timeline::before { content: ""; position: absolute; left: 15px; top: 4px; bottom: 4px; width: 2px; background: #e3eaf0; }
+    .tl-item { position: relative; margin-bottom: 18px; }
+    .tl-dot { position: absolute; left: -40px; top: 0; width: 32px; height: 32px; border-radius: 50%;
+              display: grid; place-items: center; color: #fff; font-size: .9rem; box-shadow: 0 0 0 4px #fff; }
+    .tl-card { background: #f8fafc; border-radius: 12px; padding: 10px 14px; }
+    .tl-card a { color: var(--ub-teal); }
+    .info-row { font-size: .85rem; }
+    .info-row .label { color: var(--ub-muted); }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Header -->
+<div class="ub-card fade-up mb-4 text-white" style="background: linear-gradient(120deg, var(--ub-navy), var(--ub-teal));">
+    <div class="p-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div class="d-flex align-items-center gap-3">
+            <div class="ub-avatar" style="width: 64px; height: 64px; font-size: 1.6rem; background: rgba(255,255,255,.2);">{{ p.name|first|upper }}</div>
+            <div>
+                <h4 class="fw-bold mb-1">{{ p.name }}</h4>
+                <div class="small opacity-75">
+                    {{ p.patient_code }} · {{ p.age }} yrs · {{ p.get_gender_display }}{% if p.blood_group %} · Blood {{ p.blood_group }}{% endif %}
+                </div>
+                {% if current_admission %}
+                <span class="badge text-bg-danger mt-2"><i class="bi bi-hospital"></i> Currently admitted in {{ current_admission.bed }}</span>
+                {% endif %}
+            </div>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            {% if can.book_appointments %}<a href="{% url 'appointment_create' %}?patient={{ p.pk }}" class="btn btn-light btn-sm rounded-pill"><i class="bi bi-calendar-plus"></i> Book</a>{% endif %}
+            {% if can.order_lab %}<a href="{% url 'lab_order_create' %}?patient={{ p.pk }}" class="btn btn-light btn-sm rounded-pill"><i class="bi bi-clipboard2-pulse"></i> Order lab</a>{% endif %}
+            {% if can.admit and not current_admission %}<a href="{% url 'admission_create' %}?patient={{ p.pk }}" class="btn btn-light btn-sm rounded-pill"><i class="bi bi-hospital"></i> Admit</a>{% endif %}
+            {% if can.ckd_risk %}<a href="{% url 'ckd_risk' %}?patient={{ p.pk }}" class="btn btn-light btn-sm rounded-pill"><i class="bi bi-cpu"></i> CKD risk</a>{% endif %}
+            {% if can.edit_patients %}<a href="{% url 'patient_update' p.pk %}" class="btn btn-outline-light btn-sm rounded-pill"><i class="bi bi-pencil"></i> Edit</a>{% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Stats -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-4 col-xl-2"><div class="ub-card p-3 text-center fade-up delay-1"><div class="ub-stat-label">Visits</div><div class="fs-3 fw-bold" data-count="{{ stats.visits }}">0</div></div></div>
+    <div class="col-6 col-md-4 col-xl-2"><div class="ub-card p-3 text-center fade-up delay-1"><div class="ub-stat-label">Prescriptions</div><div class="fs-3 fw-bold" data-count="{{ stats.prescriptions }}">0</div></div></div>
+    <div class="col-6 col-md-4 col-xl-2"><div class="ub-card p-3 text-center fade-up delay-2"><div class="ub-stat-label">Lab tests</div><div class="fs-3 fw-bold" data-count="{{ stats.labs }}">0</div></div></div>
+    <div class="col-6 col-md-4 col-xl-2"><div class="ub-card p-3 text-center fade-up delay-2"><div class="ub-stat-label">Admissions</div><div class="fs-3 fw-bold" data-count="{{ stats.admissions }}">0</div></div></div>
+    {% if can.billing %}
+    <div class="col-6 col-md-4 col-xl-2"><div class="ub-card p-3 text-center fade-up delay-3"><div class="ub-stat-label">Total billed</div><div class="fs-5 fw-bold mt-1">&#2547; {{ total_billed|floatformat:0 }}</div></div></div>
+    <div class="col-6 col-md-4 col-xl-2"><div class="ub-card p-3 text-center fade-up delay-3"><div class="ub-stat-label">Due</div><div class="fs-5 fw-bold mt-1 {% if total_due > 0 %}text-danger{% else %}text-success{% endif %}">&#2547; {{ total_due|floatformat:0 }}</div></div></div>
+    {% endif %}
+</div>
+
+<div class="row g-4">
+    <!-- Timeline -->
+    <div class="col-lg-8">
+        <div class="ub-card fade-up delay-3 p-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <h6 class="fw-semibold mb-0"><i class="bi bi-clock-history text-secondary"></i> Medical Timeline</h6>
+                <div class="d-flex flex-wrap gap-1" id="filters">
+                    {% for key, label in filters %}
+                    <button type="button" data-filter="{{ key }}" class="btn btn-sm rounded-pill {% if key == 'all' %}btn-dark{% else %}btn-light{% endif %}">{{ label }}</button>
+                    {% endfor %}
+                </div>
+            </div>
+            {% if events %}
+            <div class="timeline">
+                {% for e in events %}
+                <div class="tl-item" data-type="{{ e.type }}">
+                    <div class="tl-dot bg-{{ e.color }}"><i class="bi bi-{{ e.icon }}"></i></div>
+                    <div class="tl-card">
+                        <div class="d-flex justify-content-between gap-2">
+                            <div class="fw-semibold">{{ e.title }}</div>
+                            <div class="small text-muted text-nowrap">{{ e.when|date:"d M Y, h:i A" }}</div>
+                        </div>
+                        {% if e.text %}<div class="small text-muted mt-1">{{ e.text }}</div>{% endif %}
+                        {% if e.url %}<a href="{{ e.url }}" class="small text-decoration-none">Open <i class="bi bi-arrow-right"></i></a>{% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="text-muted text-center py-4 mb-0">No medical history yet.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Side panels -->
+    <div class="col-lg-4">
+        <div class="ub-card fade-up delay-4 p-4 mb-4">
+            <h6 class="fw-semibold"><i class="bi bi-person-lines-fill text-secondary"></i> Contact</h6>
+            <div class="info-row"><span class="label">Phone:</span> {{ p.phone }}</div>
+            <div class="info-row"><span class="label">Address:</span> {{ p.address|default:"-" }}</div>
+            <div class="info-row"><span class="label">Date of birth:</span> {{ p.date_of_birth|date:"d M Y" }}</div>
+            <div class="info-row"><span class="label">Registered:</span> {{ p.created_at|date:"d M Y" }}</div>
+        </div>
+
+        <div class="ub-card fade-up delay-5 p-4 mb-4">
+            <h6 class="fw-semibold"><i class="bi bi-capsule text-secondary"></i> Current medication</h6>
+            {% if latest_rx %}
+                <div class="small text-muted mb-2">From {{ latest_rx.created_at|date:"d M Y" }} · {{ latest_rx.appointment.doctor.name }}</div>
+                {% for item in latest_rx.items.all %}
+                <div class="small border-bottom py-1"><b>{{ item.medicine_name }}</b><br><span class="text-muted">{{ item.dosage }} · {{ item.get_instruction_display }} · {{ item.duration }}</span></div>
+                {% endfor %}
+            {% else %}<div class="small text-muted">No prescriptions yet.</div>{% endif %}
+        </div>
+
+        <div class="ub-card fade-up delay-6 p-4">
+            <h6 class="fw-semibold"><i class="bi bi-clipboard2-check text-secondary"></i> Latest lab results</h6>
+            {% for r in recent_labs %}
+            <div class="small border-bottom py-1">
+                <b>{{ r.test.name }}</b> <span class="text-muted">· {{ r.completed_at|date:"d M Y" }}</span><br>
+                <span>{{ r.result|default:"See attached report"|truncatechars:80 }}</span>
+                {% if r.test.normal_range %}<br><span class="text-muted">Normal: {{ r.test.normal_range }}</span>{% endif %}
+            </div>
+            {% empty %}<div class="small text-muted">No completed lab reports yet.</div>{% endfor %}
+        </div>
+    </div>
+</div>
+
+<script>
+    // Timeline filter buttons
+    document.querySelectorAll('#filters button').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            const f = btn.dataset.filter;
+            document.querySelectorAll('#filters button').forEach(b => { b.classList.remove('btn-dark'); b.classList.add('btn-light'); });
+            btn.classList.add('btn-dark'); btn.classList.remove('btn-light');
+            document.querySelectorAll('.tl-item').forEach(function (item) {
+                item.style.display = (f === 'all' || item.dataset.type === f) ? '' : 'none';
+            });
+        });
+    });
+</script>
+{% endblock %}
