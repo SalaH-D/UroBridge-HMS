@@ -1,0 +1,19 @@
+ADMIN = "ADMIN"
+DOCTOR = "DOCTOR"
+NURSE = "NURSE"
+RECEPTIONIST = "RECEPTIONIST"
+PHARMACIST = "PHARMACIST"
+LAB_TECH = "LAB_TECH"
+ACCOUNTANT = "ACCOUNTANT"
+PATIENT = "PATIENT"
+
+PERMISSIONS = {
+    "view_patients": {ADMIN, RECEPTIONIST, DOCTOR, NURSE},
+    "edit_patients": {ADMIN, RECEPTIONIST},
+    "view_appointments": {ADMIN, RECEPTIONIST, DOCTOR, NURSE},
+    "book_appointments": {ADMIN, RECEPTIONIST},
+    "manage_appointments": {ADMIN, RECEPTIONIST, DOCTOR},
+    "prescribe": {ADMIN, DOCTOR},
+    "view_prescriptions": {ADMIN, DOCTOR, NURSE, RECEPTIONIST, PHARMACIST},
+    "billing": {ADMIN, ACCOUNTANT, RECEPTIONIST},
+}

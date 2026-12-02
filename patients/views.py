@@ -1,13 +1,14 @@
 from django.contrib import messages
-from django.contrib.auth.decorators import login_required
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
+
+from accounts.decorators import ub_permission
 
 from .forms import PatientForm
 from .models import Patient
 
 
-@login_required
+@ub_permission("view_patients")
 def patient_list(request):
     q = request.GET.get("q", "").strip()
     patients = Patient.objects.order_by("-created_at")
@@ -18,7 +19,7 @@ def patient_list(request):
     return render(request, "patient_list.html", {"patients": patients, "q": q})
 
 
-@login_required
+@ub_permission("edit_patients")
 def patient_create(request):
     form = PatientForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
@@ -28,7 +29,7 @@ def patient_create(request):
     return render(request, "patient_form.html", {"form": form})
 
 
-@login_required
+@ub_permission("edit_patients")
 def patient_update(request, pk):
     patient = get_object_or_404(Patient, pk=pk)
     form = PatientForm(request.POST or None, instance=patient)

@@ -1,20 +1,29 @@
 from django.contrib import messages
-from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
+from accounts.decorators import ub_permission
 from doctors.models import Doctor
 
 from .forms import AppointmentForm, PrescriptionForm, PrescriptionItemFormSet
 from .models import Appointment, Prescription
 
 
-@login_required
+def _own_only(request, queryset, field="doctor"):
+    """Doctors see only their own appointments; everyone else sees all."""
+    if request.user.is_doctor:
+        return queryset.filter(**{field: request.user.doctor_profile})
+    return queryset
+
+
+@ub_permission("view_appointments")
 def appointment_list(request):
     appointments = Appointment.objects.select_related(
         "patient", "doctor", "doctor__department", "prescription"
     )
+    appointments = _own_only(request, appointments)
+
     f_date = request.GET.get("date", "")
     f_status = request.GET.get("status", "")
     f_doctor = request.GET.get("doctor", "")
@@ -26,6 +35,7 @@ def appointment_list(request):
         appointments = appointments.filter(doctor_id=f_doctor)
 
     today = timezone.localdate()
+    today_qs = _own_only(request, Appointment.objects.filter(appointment_date=today))
     context = {
         "appointments": appointments,
         "doctors": Doctor.objects.order_by("name"),
@@ -33,13 +43,12 @@ def appointment_list(request):
         "f_date": f_date,
         "f_status": f_status,
         "f_doctor": f_doctor,
-        "today_count": Appointment.objects.filter(appointment_date=today)
-                                          .exclude(status=Appointment.Status.CANCELLED).count(),
+        "today_count": today_qs.exclude(status=Appointment.Status.CANCELLED).count(),
     }
     return render(request, "appointment_list.html", context)
 
 
-@login_required
+@ub_permission("book_appointments")
 def appointment_create(request):
     initial = {"appointment_date": timezone.localdate()}
     if request.GET.get("patient"):
@@ -56,10 +65,10 @@ def appointment_create(request):
     return render(request, "appointment_form.html", {"form": form})
 
 
-@login_required
+@ub_permission("manage_appointments")
 @require_POST
 def appointment_status(request, pk, status):
-    appt = get_object_or_404(Appointment, pk=pk)
+    appt = get_object_or_404(_own_only(request, Appointment.objects.all()), pk=pk)
     if status in Appointment.Status.values:
         appt.status = status
         appt.save(update_fields=["status"])
@@ -67,9 +76,11 @@ def appointment_status(request, pk, status):
     return redirect("appointment_list")
 
 
-@login_required
+@ub_permission("prescribe")
 def prescription_create(request, pk):
-    appt = get_object_or_404(Appointment.objects.select_related("patient", "doctor"), pk=pk)
+    appt = get_object_or_404(
+        _own_only(request, Appointment.objects.select_related("patient", "doctor")), pk=pk
+    )
     if hasattr(appt, "prescription"):
         return redirect("prescription_detail", pk=appt.prescription.pk)
 
@@ -89,12 +100,11 @@ def prescription_create(request, pk):
     return render(request, "prescription_form.html", {"appt": appt, "form": form, "formset": formset})
 
 
-@login_required
+@ub_permission("view_prescriptions")
 def prescription_detail(request, pk):
-    rx = get_object_or_404(
-        Prescription.objects.select_related(
-            "appointment__patient", "appointment__doctor", "appointment__doctor__department"
-        ),
-        pk=pk,
+    queryset = Prescription.objects.select_related(
+        "appointment__patient", "appointment__doctor", "appointment__doctor__department"
     )
+    queryset = _own_only(request, queryset, field="appointment__doctor")
+    rx = get_object_or_404(queryset, pk=pk)
     return render(request, "prescription_print.html", {"rx": rx, "items": rx.items.all()})

@@ -1,6 +1,8 @@
 from django.contrib.auth.models import AbstractUser
 from django.db import models
 
+from .permissions import PERMISSIONS
+
 
 class User(AbstractUser):
     class Role(models.TextChoices):
@@ -20,6 +22,15 @@ class User(AbstractUser):
         if self.is_superuser:
             self.role = self.Role.ADMIN
         super().save(*args, **kwargs)
+
+    def can(self, permission):
+        if self.is_superuser:
+            return True
+        return self.role in PERMISSIONS.get(permission, set())
+
+    @property
+    def is_doctor(self):
+        return self.role == self.Role.DOCTOR and hasattr(self, "doctor_profile")
 
     def __str__(self):
         return f"{self.get_full_name() or self.username} ({self.get_role_display()})"

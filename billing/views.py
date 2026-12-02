@@ -11,6 +11,7 @@ from appointments.models import Appointment
 
 from .forms import BillItemForm, DiscountForm, PaymentForm
 from .models import Bill, BillItem, Payment
+from accounts.decorators import ub_permission
 
 
 @login_required
