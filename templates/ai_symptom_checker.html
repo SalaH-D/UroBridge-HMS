@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+{% block title %}Symptom Checker{% endblock %}
+{% block page_title %}Smart Symptom Checker{% endblock %}
+
+{% block extra_head %}
+<style>
+    .sym-option { cursor: pointer; border: 2px solid #eef2f5; border-radius: 12px; padding: 10px 12px; display: flex; gap: 10px;
+                  align-items: center; transition: all .2s; height: 100%; font-size: .9rem; }
+    .sym-option:hover { border-color: #b7e0e3; }
+    .sym-option:has(input:checked) { border-color: var(--ub-teal); background: rgba(14,124,134,.07); font-weight: 500; }
+    .sym-option input { accent-color: var(--ub-teal); width: 18px; height: 18px; flex-shrink: 0; }
+    .group-title { font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; color: var(--ub-teal); font-weight: 600; margin: 18px 0 8px; }
+    .ai-badge { background: linear-gradient(90deg, #6f42c1, #13a3a8); color: #fff; font-size: .7rem; padding: 3px 10px; border-radius: 20px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="ub-card fade-up mb-4 text-white" style="background: linear-gradient(120deg, #2b1b5a, var(--ub-teal));">
+    <div class="p-4 d-flex justify-content-between align-items-center">
+        <div>
+            <span class="ai-badge"><i class="bi bi-stars"></i> AI decision support</span>
+            <h4 class="fw-bold mt-2 mb-1">Smart Symptom Checker</h4>
+            <p class="mb-0 opacity-75">Tick the patient's symptoms. UroBridge suggests likely conditions, urgency and the right doctor.</p>
+        </div>
+        <i class="bi bi-robot d-none d-md-block" style="font-size: 4rem; opacity: .3;"></i>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Input form -->
+    <div class="{% if checked %}col-xl-6{% else %}col-12{% endif %}">
+        <form method="post" class="ub-card fade-up delay-1 p-4">
+            {% csrf_token %}
+            {% if error %}<div class="alert alert-danger py-2">{{ error }}</div>{% endif %}
+
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label small fw-semibold">Registered patient (optional)</label>
+                    <select name="patient" class="form-select">
+                        <option value="">- Not registered / walk-in -</option>
+                        {% for p in patients %}
+                        <option value="{{ p.pk }}" {% if patient_id == p.pk|stringformat:"s" %}selected{% endif %}>{{ p.patient_code }} - {{ p.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small fw-semibold">Age</label>
+                    <input type="number" name="age" value="{{ age }}" min="0" max="120" class="form-control" placeholder="Years">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small fw-semibold">Gender</label>
+                    <select name="gender" class="form-select">
+                        <option value="">-</option>
+                        <option value="M" {% if gender == "M" %}selected{% endif %}>Male</option>
+                        <option value="F" {% if gender == "F" %}selected{% endif %}>Female</option>
+                        <option value="O" {% if gender == "O" %}selected{% endif %}>Other</option>
+                    </select>
+                </div>
+            </div>
+
+            {% for group, items in groups %}
+            <div class="group-title">{{ group }}</div>
+            <div class="row g-2">
+                {% for key, label in items %}
+                <div class="{% if checked %}col-md-6{% else %}col-md-6 col-xl-4{% endif %}">
+                    <label class="sym-option">
+                        <input type="checkbox" name="symptoms" value="{{ key }}" {% if key in selected %}checked{% endif %}>
+                        {{ label }}
+                    </label>
+                </div>
+                {% endfor %}
+            </div>
+            {% endfor %}
+
+            <div class="group-title">Medical history</div>
+            <div class="row g-2">
+                {% for key, label in history_options.items %}
+                <div class="col-md-4">
+                    <label class="sym-option">
+                        <input type="checkbox" name="history" value="{{ key }}" {% if key in history %}checked{% endif %}>
+                        {{ label }}
+                    </label>
+                </div>
+                {% endfor %}
+            </div>
+
+            <div class="d-flex justify-content-end gap-2 mt-4">
+                <a href="{% url 'symptom_checker' %}" class="btn btn-light rounded-pill px-4">Reset</a>
+                <button class="btn text-white rounded-pill px-4" style="background: linear-gradient(90deg, #6f42c1, var(--ub-teal-light));">
+                    <i class="bi bi-stars"></i> Analyse Symptoms
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Results -->
+    {% if checked %}
+    <div class="col-xl-6">
+        <div class="ub-card fade-up delay-2 mb-3 p-4 text-white bg-{{ overall.color }}">
+            <div class="d-flex align-items-center gap-3">
+                <i class="bi bi-{{ overall.icon }}" style="font-size: 2.4rem;"></i>
+                <div>
+                    <div class="small text-uppercase opacity-75">Recommended urgency</div>
+                    <div class="fs-5 fw-bold">{{ overall.label }}</div>
+                </div>
+            </div>
+        </div>
+
+        {% for f in flags %}
+        <div class="alert alert-danger rounded-4 border-0 shadow-sm fade-up delay-2 d-flex gap-2">
+            <i class="bi bi-exclamation-triangle-fill"></i><div><b>Red flag:</b> {{ f.text }}</div>
+        </div>
+        {% endfor %}
+
+        {% for r in results %}
+        <div class="ub-card fade-up delay-{{ forloop.counter|add:2 }} mb-3 p-4">
+            <div class="d-flex justify-content-between align-items-start gap-2">
+                <div>
+                    <div class="small text-muted">#{{ forloop.counter }} likely condition</div>
+                    <h5 class="fw-semibold mb-1">{{ r.name }}</h5>
+                    <span class="badge rounded-pill text-bg-{{ r.urgency_info.color }}">{{ r.urgency_info.label }}</span>
+                </div>
+                <div class="text-end">
+                    <div class="fs-3 fw-bold" style="color: var(--ub-teal);">{{ r.match }}%</div>
+                    <div class="small text-muted">match</div>
+                </div>
+            </div>
+            <div class="ub-progress my-3"><div class="ub-progress-bar" data-width="{{ r.match }}"></div></div>
+            <div class="small mb-2"><b>Matching symptoms:</b> {{ r.matched|join:", " }}</div>
+            <div class="small mb-2"><b>Department:</b> {{ r.department }}</div>
+            <div class="small text-muted mb-3"><i class="bi bi-lightbulb"></i> {{ r.advice }}</div>
+            {% if r.doctors %}
+            <div class="small fw-semibold mb-2">Suggested doctors</div>
+            {% for d in r.doctors %}
+            <div class="d-flex justify-content-between align-items-center border rounded-3 px-3 py-2 mb-2">
+                <div><div class="fw-semibold small">{{ d.name }}</div><div class="text-muted" style="font-size: .75rem;">{{ d.specialization }} · Tk {{ d.consultation_fee|floatformat:0 }}</div></div>
+                {% if can.book_appointments %}
+                <a href="{% url 'appointment_create' %}{% if patient_id %}?patient={{ patient_id }}{% endif %}" class="btn btn-sm btn-outline-primary rounded-pill"><i class="bi bi-calendar-plus"></i> Book</a>
+                {% endif %}
+            </div>
+            {% endfor %}
+            {% endif %}
+        </div>
+        {% empty %}
+        <div class="ub-card p-4 text-muted">No clear match found. Please consult a urologist.</div>
+        {% endfor %}
+
+        <div class="small text-muted px-2"><i class="bi bi-shield-exclamation"></i>
+            This tool supports triage only. It does not replace a doctor's examination or diagnosis.</div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

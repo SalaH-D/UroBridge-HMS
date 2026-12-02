@@ -23,4 +23,5 @@ PERMISSIONS = {
     "view_ipd": {ADMIN, RECEPTIONIST, NURSE, DOCTOR},
     "admit": {ADMIN, RECEPTIONIST, NURSE},
     "discharge": {ADMIN, DOCTOR, NURSE},
+    "ai_tools": {ADMIN, DOCTOR, NURSE, RECEPTIONIST},
 }
