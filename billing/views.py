@@ -14,7 +14,7 @@ from .models import Bill, BillItem, Payment
 from accounts.decorators import ub_permission
 
 
-@login_required
+@ub_permission("billing")
 def bill_list(request):
     q = request.GET.get("q", "").strip()
     f_status = request.GET.get("status", "")
@@ -42,7 +42,7 @@ def bill_list(request):
     return render(request, "bill_list.html", context)
 
 
-@login_required
+@ub_permission("billing")
 @require_POST
 def bill_from_appointment(request, pk):
     appt = get_object_or_404(Appointment.objects.select_related("patient", "doctor"), pk=pk)
@@ -58,7 +58,7 @@ def bill_from_appointment(request, pk):
     return redirect("bill_detail", pk=bill.pk)
 
 
-@login_required
+@ub_permission("billing")
 def bill_detail(request, pk):
     bill = get_object_or_404(Bill.objects.select_related("patient", "appointment__doctor"), pk=pk)
 
@@ -110,7 +110,7 @@ def bill_detail(request, pk):
     return render(request, "bill_detail.html", context)
 
 
-@login_required
+@ub_permission("billing")
 def bill_receipt(request, pk):
     bill = get_object_or_404(Bill.objects.select_related("patient", "appointment__doctor"), pk=pk)
     return render(request, "bill_receipt.html", {

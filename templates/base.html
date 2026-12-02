@@ -144,8 +144,11 @@
                 <i class="bi bi-receipt"></i> Billing
             </a>
             {% endif %}
-            <a href="#"><i class="bi bi-capsule"></i> Pharmacy <span class="ub-soon">Soon</span></a>
-            <a href="#"><i class="bi bi-clipboard2-pulse-fill"></i> Lab Reports <span class="ub-soon">Soon</span></a>
+                       {% if can.pharmacy %}
+            <a href="{% url 'medicine_list' %}" class="{% if 'medicine' in request.resolver_match.url_name %}active{% endif %}">
+                <i class="bi bi-capsule"></i> Pharmacy
+            </a>
+            {% endif %}            <a href="#"><i class="bi bi-clipboard2-pulse-fill"></i> Lab Reports <span class="ub-soon">Soon</span></a>
         </nav>
     </aside>
 
