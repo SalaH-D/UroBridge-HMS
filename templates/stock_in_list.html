@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Stock In History{% endblock %}
+{% block page_title %}Stock In History{% endblock %}
+
+{% block content %}
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <div class="ub-card ub-stat fade-up" style="color: #1d4e89;">
+            <div class="d-flex justify-content-between align-items-center">
+                <div><div class="ub-stat-label">Deliveries this month</div><div class="ub-stat-value" data-count="{{ month_entries }}">0</div></div>
+                <div class="ub-stat-icon g-navy"><i class="bi bi-truck"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="ub-card ub-stat fade-up delay-1" style="color: #0e7c86;">
+            <div class="d-flex justify-content-between align-items-center">
+                <div><div class="ub-stat-label">Units received</div><div class="ub-stat-value" data-count="{{ month_units }}">0</div></div>
+                <div class="ub-stat-icon g-teal"><i class="bi bi-boxes"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="ub-card ub-stat fade-up delay-2" style="color: #f4a259;">
+            <div class="d-flex justify-content-between align-items-center">
+                <div><div class="ub-stat-label">Purchase cost this month</div><div class="ub-stat-value" style="font-size: 1.5rem;">&#2547; {{ month_cost|floatformat:0 }}</div></div>
+                <div class="ub-stat-icon g-amber"><i class="bi bi-cash-coin"></i></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="ub-card fade-up delay-3">
+    <div class="p-4 pb-0 d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <form method="get" class="d-flex gap-2" style="max-width: 420px; width: 100%;">
+            <input type="text" name="q" value="{{ q }}" class="form-control rounded-pill px-3" placeholder="Search medicine, batch or supplier">
+            <button class="btn btn-outline-secondary rounded-pill"><i class="bi bi-search"></i></button>
+        </form>
+        <div class="d-flex gap-2">
+            <a href="{% url 'medicine_list' %}" class="btn btn-light rounded-pill px-3"><i class="bi bi-arrow-left"></i> Inventory</a>
+            <a href="{% url 'stock_in_create' %}" class="btn text-white rounded-pill px-3"
+               style="background: linear-gradient(90deg, var(--ub-teal), var(--ub-teal-light));">
+                <i class="bi bi-box-arrow-in-down"></i> Receive Stock
+            </a>
+        </div>
+    </div>
+    <div class="table-responsive mt-3">
+        <table class="table table-hover mb-0">
+            <thead>
+                <tr>
+                    <th class="ps-4">Date</th><th>Medicine</th><th>Batch</th><th>Supplier</th>
+                    <th class="text-end">Qty</th><th class="text-end">Unit cost (&#2547;)</th>
+                    <th class="text-end">Total (&#2547;)</th><th>Batch expiry</th><th class="pe-4">Received by</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for e in entries %}
+                <tr>
+                    <td class="ps-4 small">{{ e.received_at|date:"d M Y" }}<div class="text-muted">{{ e.received_at|date:"h:i A" }}</div></td>
+                    <td class="fw-semibold">{{ e.medicine.name }}</td>
+                    <td><span class="ub-pill">{{ e.batch_no }}</span></td>
+                    <td class="small">{{ e.supplier|default:"-" }}</td>
+                    <td class="text-end text-success fw-semibold">+{{ e.quantity }}</td>
+                    <td class="text-end">{{ e.unit_cost|default:"-" }}</td>
+                    <td class="text-end">{{ e.total_cost|floatformat:2 }}</td>
+                    <td class="small">{{ e.expiry_date|date:"d M Y" }}</td>
+                    <td class="pe-4 small">{{ e.received_by.username|default:"-" }}</td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="9" class="text-center text-muted py-5"><i class="bi bi-truck fs-3 d-block mb-2"></i>No stock received yet.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

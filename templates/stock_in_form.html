@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Receive Stock{% endblock %}
+{% block page_title %}Receive Stock{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-9">
+        <div class="ub-card fade-up">
+            <div class="p-4 border-bottom d-flex align-items-center gap-3">
+                <div class="ub-stat-icon g-navy"><i class="bi bi-box-arrow-in-down"></i></div>
+                <div>
+                    <h5 class="mb-0 fw-semibold">New Stock Entry</h5>
+                    <small class="text-muted">The medicine's stock goes up automatically when you save.</small>
+                </div>
+            </div>
+            <form method="post" class="p-4">
+                {% csrf_token %}
+                <div class="row g-3">
+                {% for field in form %}
+                    <div class="{% if field.name == 'medicine' %}col-md-8{% elif field.name == 'quantity' %}col-md-4{% else %}col-md-6{% endif %}">
+                        <label class="form-label small fw-semibold" for="{{ field.id_for_label }}">
+                            {{ field.label }}{% if field.field.required %} <span class="text-danger">*</span>{% endif %}
+                        </label>
+                        {{ field }}
+                        {% for error in field.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                    </div>
+                {% endfor %}
+                </div>
+                <div class="d-flex justify-content-end gap-2 mt-4">
+                    <a href="{% url 'medicine_list' %}" class="btn btn-light rounded-pill px-4">Cancel</a>
+                    <button class="btn text-white rounded-pill px-4" style="background: linear-gradient(90deg, var(--ub-teal), var(--ub-teal-light));">
+                        <i class="bi bi-check2-circle"></i> Receive Stock
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
