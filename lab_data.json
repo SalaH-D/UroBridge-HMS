@@ -1,0 +1,20 @@
+[
+  {"model": "lab.labtest", "pk": 1, "fields": {"name": "Urine R/E", "category": "PATHOLOGY", "price": "300.00", "normal_range": "Pus cells 0-5 /HPF; RBC 0-2 /HPF", "is_active": true}},
+  {"model": "lab.labtest", "pk": 2, "fields": {"name": "Complete Blood Count (CBC)", "category": "PATHOLOGY", "price": "500.00", "normal_range": "Hb 13-17 g/dL (M), 12-15 g/dL (F)", "is_active": true}},
+  {"model": "lab.labtest", "pk": 3, "fields": {"name": "Urine Culture & Sensitivity", "category": "MICROBIOLOGY", "price": "800.00", "normal_range": "No growth", "is_active": true}},
+  {"model": "lab.labtest", "pk": 4, "fields": {"name": "Serum Creatinine", "category": "BIOCHEMISTRY", "price": "400.00", "normal_range": "0.6 - 1.2 mg/dL", "is_active": true}},
+  {"model": "lab.labtest", "pk": 5, "fields": {"name": "Blood Urea", "category": "BIOCHEMISTRY", "price": "400.00", "normal_range": "15 - 40 mg/dL", "is_active": true}},
+  {"model": "lab.labtest", "pk": 6, "fields": {"name": "Serum Electrolytes", "category": "BIOCHEMISTRY", "price": "900.00", "normal_range": "Na 135-145, K 3.5-5.0 mmol/L", "is_active": true}},
+  {"model": "lab.labtest", "pk": 7, "fields": {"name": "Serum Uric Acid", "category": "BIOCHEMISTRY", "price": "450.00", "normal_range": "3.5 - 7.2 mg/dL", "is_active": true}},
+  {"model": "lab.labtest", "pk": 8, "fields": {"name": "Serum Calcium", "category": "BIOCHEMISTRY", "price": "500.00", "normal_range": "8.5 - 10.5 mg/dL", "is_active": true}},
+  {"model": "lab.labtest", "pk": 9, "fields": {"name": "Random Blood Sugar", "category": "BIOCHEMISTRY", "price": "150.00", "normal_range": "< 7.8 mmol/L", "is_active": true}},
+  {"model": "lab.labtest", "pk": 10, "fields": {"name": "HbA1c", "category": "BIOCHEMISTRY", "price": "1200.00", "normal_range": "< 5.7 %", "is_active": true}},
+  {"model": "lab.labtest", "pk": 11, "fields": {"name": "PSA (Total)", "category": "SPECIAL", "price": "1500.00", "normal_range": "< 4.0 ng/mL", "is_active": true}},
+  {"model": "lab.labtest", "pk": 12, "fields": {"name": "Tacrolimus Trough Level", "category": "SPECIAL", "price": "5000.00", "normal_range": "Target set by transplant team", "is_active": true}},
+  {"model": "lab.labtest", "pk": 13, "fields": {"name": "HBsAg", "category": "SPECIAL", "price": "600.00", "normal_range": "Negative", "is_active": true}},
+  {"model": "lab.labtest", "pk": 14, "fields": {"name": "USG of KUB Region", "category": "IMAGING", "price": "1500.00", "normal_range": "", "is_active": true}},
+  {"model": "lab.labtest", "pk": 15, "fields": {"name": "USG of Whole Abdomen", "category": "IMAGING", "price": "2000.00", "normal_range": "", "is_active": true}},
+  {"model": "lab.labtest", "pk": 16, "fields": {"name": "X-ray KUB", "category": "IMAGING", "price": "600.00", "normal_range": "", "is_active": true}},
+  {"model": "lab.labtest", "pk": 17, "fields": {"name": "CT Urogram", "category": "IMAGING", "price": "8000.00", "normal_range": "", "is_active": true}},
+  {"model": "lab.labtest", "pk": 18, "fields": {"name": "Uroflowmetry", "category": "SPECIAL", "price": "2500.00", "normal_range": "Qmax > 15 mL/s", "is_active": true}}
+]
