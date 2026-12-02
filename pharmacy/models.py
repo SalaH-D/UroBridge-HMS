@@ -67,3 +67,37 @@ class StockIn(models.Model):
 
     def __str__(self):
         return f"{self.medicine.name} +{self.quantity} (Batch {self.batch_no})"
+
+
+class Dispense(models.Model):
+    prescription = models.ForeignKey(
+        "appointments.Prescription", on_delete=models.PROTECT, null=True, blank=True, related_name="dispenses"
+    )
+    patient = models.ForeignKey("patients.Patient", on_delete=models.PROTECT, related_name="dispenses")
+    bill = models.ForeignKey("billing.Bill", on_delete=models.SET_NULL, null=True, blank=True, related_name="dispenses")
+    dispensed_at = models.DateTimeField(auto_now_add=True)
+    dispensed_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True)
+
+    class Meta:
+        ordering = ["-dispensed_at"]
+
+    @property
+    def total(self):
+        return sum((item.line_total for item in self.items.all()), 0)
+
+    def __str__(self):
+        return f"Dispense #{self.pk} - {self.patient.name}"
+
+
+class DispenseItem(models.Model):
+    dispense = models.ForeignKey(Dispense, on_delete=models.CASCADE, related_name="items")
+    medicine = models.ForeignKey(Medicine, on_delete=models.PROTECT, related_name="dispensed_items")
+    quantity = models.PositiveIntegerField()
+    unit_price = models.DecimalField(max_digits=8, decimal_places=2)
+
+    @property
+    def line_total(self):
+        return self.unit_price * self.quantity
+
+    def __str__(self):
+        return f"{self.medicine.name} x {self.quantity}"
