@@ -1,3 +1,9 @@
 from django.contrib import admin
 
-# Register your models here.
+from .models import CKDAssessment
+
+
+@admin.register(CKDAssessment)
+class CKDAssessmentAdmin(admin.ModelAdmin):
+    list_display = ("patient", "probability", "risk_level", "created_by", "created_at")
+    list_filter = ("risk_level",)
