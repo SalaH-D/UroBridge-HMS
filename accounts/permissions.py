@@ -25,4 +25,5 @@ PERMISSIONS = {
     "discharge": {ADMIN, DOCTOR, NURSE},
     "ai_tools": {ADMIN, DOCTOR, NURSE, RECEPTIONIST},
     "ckd_risk": {ADMIN, DOCTOR, NURSE},
+    "manage_records": {ADMIN},
 }

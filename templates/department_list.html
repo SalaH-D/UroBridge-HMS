@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Departments{% endblock %}
+{% block page_title %}Departments{% endblock %}
+
+{% block content %}
+{% if can.manage_records %}
+<div class="d-flex justify-content-end mb-4 fade-up">
+    <a href="{% url 'department_create' %}" class="btn text-white rounded-pill px-4"
+       style="background: linear-gradient(90deg, var(--ub-teal), var(--ub-teal-light));">
+        <i class="bi bi-plus-lg"></i> Add Department
+    </a>
+</div>
+{% endif %}
+
+<div class="row g-4">
+{% for d in departments %}
+    <div class="col-lg-6">
+        <div class="ub-card fade-up delay-{{ forloop.counter }} p-4 h-100 d-flex flex-column">
+            <div class="d-flex align-items-center gap-3 mb-2">
+                <div class="ub-stat-icon {% cycle 'g-teal' 'g-rose' 'g-navy' 'g-amber' %}"><i class="bi bi-hospital"></i></div>
+                <div>
+                    <h5 class="fw-semibold mb-0">{{ d.name }}</h5>
+                    <div class="small text-muted">{{ d.doctor_count }} doctor{{ d.doctor_count|pluralize }} · {{ d.staff_count }} staff</div>
+                </div>
+            </div>
+            <p class="small text-muted mt-2">{{ d.description|default:"No description yet." }}</p>
+            {% if d.doctors.all %}
+            <div class="small fw-semibold mb-2">Doctors</div>
+            <div class="d-flex flex-wrap gap-2 mb-3">
+                {% for doc in d.doctors.all %}<span class="ub-pill">{{ doc.name }}</span>{% endfor %}
+            </div>
+            {% endif %}
+            <div class="d-flex gap-2 mt-auto">
+                <a href="{% url 'doctor_list' %}?department={{ d.pk }}" class="btn btn-sm btn-light rounded-pill flex-fill">
+                    <i class="bi bi-person-badge"></i> View doctors
+                </a>
+                {% if can.manage_records %}
+                <a href="{% url 'department_update' d.pk %}" class="btn btn-sm btn-light rounded-pill" title="Edit"><i class="bi bi-pencil"></i></a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+{% empty %}
+    <div class="col-12"><div class="ub-card p-5 text-center text-muted">No departments yet.</div></div>
+{% endfor %}
+</div>
+{% endblock %}

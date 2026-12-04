@@ -121,18 +121,23 @@
 
             {% if can.view_patients or user.is_staff %}
             <div class="ub-section">Records</div>
-            {% endif %}
+                       
             {% if can.view_patients %}
             <a href="{% url 'patient_list' %}" class="{% if 'patient' in request.resolver_match.url_name %}active{% endif %}">
                 <i class="bi bi-people-fill"></i> Patients
             </a>
             {% endif %}
-            {% if user.is_staff %}
-            <a href="/admin/doctors/doctor/"><i class="bi bi-person-badge-fill"></i> Doctors</a>
-            <a href="/admin/doctors/department/"><i class="bi bi-hospital-fill"></i> Departments</a>
-            <a href="/admin/doctors/staff/"><i class="bi bi-person-workspace"></i> Staff</a>
+            <a href="{% url 'doctor_list' %}" class="{% if 'doctor' in request.resolver_match.url_name %}active{% endif %}">
+                <i class="bi bi-person-badge-fill"></i> Doctors
+            </a>
+            <a href="{% url 'department_list' %}" class="{% if 'department' in request.resolver_match.url_name %}active{% endif %}">
+                <i class="bi bi-hospital-fill"></i> Departments
+            </a>
+            {% if can.manage_records %}
+            <a href="{% url 'staff_list' %}" class="{% if 'staff' in request.resolver_match.url_name %}active{% endif %}">
+                <i class="bi bi-person-workspace"></i> Staff
+            </a>
             {% endif %}
-
             <div class="ub-section">Services</div>
             {% if can.view_appointments %}
             <a href="{% url 'appointment_list' %}" class="{% if 'appointment' in request.resolver_match.url_name or 'prescription' in request.resolver_match.url_name %}active{% endif %}">

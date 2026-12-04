@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Staff{% endblock %}
+{% block page_title %}Staff{% endblock %}
+
+{% block content %}
+<div class="ub-card fade-up">
+    <div class="p-4 pb-0 d-flex flex-wrap justify-content-between align-items-end gap-3">
+        <form method="get" class="d-flex flex-wrap gap-2 align-items-end">
+            <div>
+                <label class="form-label small fw-semibold">Search</label>
+                <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Name or phone">
+            </div>
+            <div>
+                <label class="form-label small fw-semibold">Role</label>
+                <select name="role" class="form-select">
+                    <option value="">All roles</option>
+                    {% for value, label in roles %}
+                    <option value="{{ value }}" {% if role == value %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button class="btn btn-dark rounded-pill px-4"><i class="bi bi-funnel"></i> Filter</button>
+            <a href="{% url 'staff_list' %}" class="btn btn-light rounded-pill" title="Clear"><i class="bi bi-x-lg"></i></a>
+        </form>
+        <div class="d-flex align-items-center gap-3">
+            <span class="text-muted small">{{ staff|length }} of {{ total }} staff</span>
+            <a href="{% url 'staff_create' %}" class="btn text-white rounded-pill px-3"
+               style="background: linear-gradient(90deg, var(--ub-teal), var(--ub-teal-light));">
+                <i class="bi bi-plus-lg"></i> Add Staff
+            </a>
+        </div>
+    </div>
+
+    <div class="table-responsive mt-3">
+        <table class="table table-hover mb-0">
+            <thead>
+                <tr><th class="ps-4">Name</th><th>Role</th><th>Department</th><th>Phone</th><th>Login account</th><th class="text-end pe-4">Action</th></tr>
+            </thead>
+            <tbody>
+            {% for s in staff %}
+                <tr>
+                    <td class="ps-4">
+                        <div class="d-flex align-items-center gap-2">
+                            <div class="ub-avatar" style="width: 34px; height: 34px; font-size: .85rem;">{{ s.name|first|upper }}</div>
+                            <span class="fw-semibold">{{ s.name }}</span>
+                        </div>
+                    </td>
+                    <td><span class="ub-pill">{{ s.get_role_display }}</span></td>
+                    <td>{{ s.department.name|default:"-" }}</td>
+                    <td>{{ s.phone|default:"-" }}</td>
+                    <td class="small">{% if s.user %}{{ s.user.username }}{% else %}<span class="text-muted">No login</span>{% endif %}</td>
+                    <td class="text-end pe-4">
+                        <a href="{% url 'staff_update' s.pk %}" class="btn btn-sm btn-light rounded-pill"><i class="bi bi-pencil"></i> Edit</a>
+                    </td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="6" class="text-center text-muted py-5"><i class="bi bi-person-workspace fs-3 d-block mb-2"></i>No staff found.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
