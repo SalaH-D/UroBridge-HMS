@@ -1,0 +1,102 @@
+Creating test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')...
+Found 56 test(s).
+Operations to perform:
+  Synchronize unmigrated apps: messages, staticfiles
+  Apply all migrations: accounts, admin, ai, appointments, auth, billing, contenttypes, doctors, lab, patients, pharmacy, sessions, wards
+Synchronizing apps without migrations:
+  Creating tables...
+    Running deferred SQL...
+Running migrations:
+  Applying contenttypes.0001_initial... OK
+  Applying contenttypes.0002_remove_content_type_name... OK
+  Applying auth.0001_initial... OK
+  Applying auth.0002_alter_permission_name_max_length... OK
+  Applying auth.0003_alter_user_email_max_length... OK
+  Applying auth.0004_alter_user_username_opts... OK
+  Applying auth.0005_alter_user_last_login_null... OK
+  Applying auth.0006_require_contenttypes_0002... OK
+  Applying auth.0007_alter_validators_add_error_messages... OK
+  Applying auth.0008_alter_user_username_max_length... OK
+  Applying auth.0009_alter_user_last_name_max_length... OK
+  Applying auth.0010_alter_group_name_max_length... OK
+  Applying auth.0011_update_proxy_permissions... OK
+  Applying auth.0012_alter_user_first_name_max_length... OK
+  Applying accounts.0001_initial... OK
+  Applying admin.0001_initial... OK
+  Applying admin.0002_logentry_remove_auto_add... OK
+  Applying admin.0003_logentry_add_action_flag_choices... OK
+  Applying patients.0001_initial... OK
+  Applying ai.0001_initial... OK
+  Applying doctors.0001_initial... OK
+  Applying appointments.0001_initial... OK
+  Applying appointments.0002_prescription_prescriptionitem... OK
+  Applying billing.0001_initial... OK
+  Applying lab.0001_initial... OK
+  Applying pharmacy.0001_initial... OK
+  Applying pharmacy.0002_stockin... OK
+  Applying pharmacy.0003_dispense_dispenseitem... OK
+  Applying sessions.0001_initial... OK
+  Applying wards.0001_initial...test_login_is_required (accounts.tests.AccessControlTests.test_login_is_required) ... ok
+test_user_with_permission_can_open_page (accounts.tests.AccessControlTests.test_user_with_permission_can_open_page) ... ok
+test_user_without_permission_is_sent_to_dashboard (accounts.tests.AccessControlTests.test_user_without_permission_is_sent_to_dashboard) ... ok
+test_admin_can_open_every_page (accounts.tests.PageSmokeTests.test_admin_can_open_every_page) ... ok
+test_dashboard_opens_for_every_staff_role (accounts.tests.PageSmokeTests.test_dashboard_opens_for_every_staff_role) ... ok
+test_accountant_permissions (accounts.tests.RolePermissionTests.test_accountant_permissions) ... ok
+test_doctor_permissions (accounts.tests.RolePermissionTests.test_doctor_permissions) ... ok
+test_pharmacist_permissions (accounts.tests.RolePermissionTests.test_pharmacist_permissions) ... ok
+test_superuser_becomes_admin_and_can_do_everything (accounts.tests.RolePermissionTests.test_superuser_becomes_admin_and_can_do_everything) ... ok
+test_age_is_required_without_a_patient (ai.tests.CKDPageTests.test_age_is_required_without_a_patient) ... ok
+test_age_is_taken_from_the_patient_record (ai.tests.CKDPageTests.test_age_is_taken_from_the_patient_record) ... ok
+test_prediction_is_saved (ai.tests.CKDPageTests.test_prediction_is_saved) ... ok
+test_cancelled_slot_can_be_booked_again (appointments.tests.AppointmentFormTests.test_cancelled_slot_can_be_booked_again) ... ok
+test_past_date_is_rejected (appointments.tests.AppointmentFormTests.test_past_date_is_rejected) ... ok
+test_same_slot_cannot_be_booked_twice (appointments.tests.AppointmentFormTests.test_same_slot_cannot_be_booked_twice) ... ok
+test_valid_booking (appointments.tests.AppointmentFormTests.test_valid_booking) ... ok
+test_each_doctor_has_own_tokens (appointments.tests.TokenNumberTests.test_each_doctor_has_own_tokens) ... ok
+test_token_does_not_change_when_saved_again (appointments.tests.TokenNumberTests.test_token_does_not_change_when_saved_again) ... ok
+test_tokens_increase_for_same_doctor_same_day (appointments.tests.TokenNumberTests.test_tokens_increase_for_same_doctor_same_day) ... ok
+test_tokens_restart_on_a_new_day (appointments.tests.TokenNumberTests.test_tokens_restart_on_a_new_day) ... ok
+test_bill_number_is_generated (billing.tests.BillCalculationTests.test_bill_number_is_generated) ... ok
+test_discount_cannot_be_more_than_subtotal (billing.tests.BillCalculationTests.test_discount_cannot_be_more_than_subtotal) ... ok
+test_payment_cannot_be_more_than_due (billing.tests.BillCalculationTests.test_payment_cannot_be_more_than_due) ... ok
+test_status_moves_from_unpaid_to_partial_to_paid (billing.tests.BillCalculationTests.test_status_moves_from_unpaid_to_partial_to_paid) ... ok
+test_total_after_discount (billing.tests.BillCalculationTests.test_total_after_discount) ... ok
+test_consultation_fee_is_added (billing.tests.BillFromAppointmentTests.test_consultation_fee_is_added) ... ok
+test_second_click_does_not_make_a_second_bill (billing.tests.BillFromAppointmentTests.test_second_click_does_not_make_a_second_bill) ... ok
+test_age_is_calculated_from_date_of_birth (patients.tests.PatientModelTests.test_age_is_calculated_from_date_of_birth) ... ok
+test_every_patient_gets_a_different_code (patients.tests.PatientModelTests.test_every_patient_gets_a_different_code) ... ok
+test_patient_code_is_generated (patients.tests.PatientModelTests.test_patient_code_is_generated) ... ok
+test_patient_profile_opens (patients.tests.PatientPageTests.test_patient_profile_opens) ... ok
+test_search_by_name (patients.tests.PatientPageTests.test_search_by_name) ... ok
+test_match_medicine_ignores_tab_and_cap (pharmacy.tests.DispenseHelperTests.test_match_medicine_ignores_tab_and_cap) ... ok
+test_suggest_quantity (pharmacy.tests.DispenseHelperTests.test_suggest_quantity) ... ok
+test_cannot_dispense_more_than_stock (pharmacy.tests.DispenseTests.test_cannot_dispense_more_than_stock) ... ok
+test_dispense_lowers_stock_and_bills_patient (pharmacy.tests.DispenseTests.test_dispense_lowers_stock_and_bills_patient) ... ok
+test_expiry_flags (pharmacy.tests.MedicineModelTests.test_expiry_flags) ... ok
+test_low_stock (pharmacy.tests.MedicineModelTests.test_low_stock) ... ok
+test_stock_value (pharmacy.tests.MedicineModelTests.test_stock_value) ... ok
+test_exponential_smoothing (pharmacy.tests.StockForecastTests.test_exponential_smoothing) ... ok
+test_fast_moving_medicine_is_critical (pharmacy.tests.StockForecastTests.test_fast_moving_medicine_is_critical) ... ok
+test_medicine_without_use (pharmacy.tests.StockForecastTests.test_medicine_without_use) ... ok
+test_well_stocked_medicine_is_ok (pharmacy.tests.StockForecastTests.test_well_stocked_medicine_is_ok) ... ok
+test_report_page_shows_only_allowed_reports (reports.tests.ReportExportTests.test_report_page_shows_only_allowed_reports) ... ok
+test_role_cannot_download_other_reports (reports.tests.ReportExportTests.test_role_cannot_download_other_reports) ... ok
+test_stock_report_as_csv (reports.tests.ReportExportTests.test_stock_report_as_csv) ... ok
+test_stock_report_as_excel (reports.tests.ReportExportTests.test_stock_report_as_excel) ... ok
+test_unknown_report_gives_404 (reports.tests.ReportExportTests.test_unknown_report_gives_404) ... ok
+test_abnormal_values_give_high_risk (ai.tests.CKDPredictorTests.test_abnormal_values_give_high_risk) ... ok
+test_healthy_values_give_low_risk (ai.tests.CKDPredictorTests.test_healthy_values_give_low_risk) ... ok
+test_missing_optional_values_are_handled (ai.tests.CKDPredictorTests.test_missing_optional_values_are_handled) ... ok
+test_probability_is_between_0_and_100 (ai.tests.CKDPredictorTests.test_probability_is_between_0_and_100) ... ok
+test_bph_is_suggested_only_for_men (ai.tests.SymptomCheckerTests.test_bph_is_suggested_only_for_men) ... ok
+test_kidney_stone_is_top_match (ai.tests.SymptomCheckerTests.test_kidney_stone_is_top_match) ... ok
+test_transplant_problem_needs_transplant_history (ai.tests.SymptomCheckerTests.test_transplant_problem_needs_transplant_history) ... ok
+test_urine_retention_is_an_emergency (ai.tests.SymptomCheckerTests.test_urine_retention_is_an_emergency) ... ok
+
+----------------------------------------------------------------------
+Ran 56 tests in 13.388s
+
+OK
+Destroying test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')...
+ OK
+System check identified no issues (0 silenced).
