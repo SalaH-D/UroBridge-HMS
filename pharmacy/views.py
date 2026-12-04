@@ -16,6 +16,7 @@ from accounts.decorators import ub_permission
 from appointments.models import Prescription
 from billing.models import Bill, BillItem
 
+from .forecast import COVER_DAYS, HISTORY_DAYS, LEAD_TIME_DAYS, forecast_all
 from .forms import DispenseLineForm, MedicineForm, StockInForm
 from .models import Dispense, DispenseItem, Medicine, StockIn
 
@@ -243,3 +244,18 @@ def dispense_create(request, pk):
 
     rows = list(zip_longest(items, formset))
     return render(request, "dispense_form.html", {"rx": rx, "appt": appt, "formset": formset, "rows": rows})
+# ---------------------------------------------------------------- forecast
+@ub_permission("pharmacy")
+def stock_forecast(request):
+    rows = forecast_all()
+    context = {
+        "rows": rows,
+        "critical": sum(1 for r in rows if r["status"] in ("OUT", "CRITICAL")),
+        "reorder": sum(1 for r in rows if r["status"] == "REORDER"),
+        "expiry_risk": sum(1 for r in rows if r["expiry_waste"]),
+        "order_value": sum((r["order_value"] for r in rows), Decimal("0")),
+        "history_days": HISTORY_DAYS,
+        "lead_days": LEAD_TIME_DAYS,
+        "cover_days": COVER_DAYS,
+    }
+    return render(request, "stock_forecast.html", context)

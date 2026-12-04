@@ -10,4 +10,5 @@ urlpatterns = [
     path("stock-in/new/", views.stock_in_create, name="stock_in_create"),
     path("dispense/", views.dispense_list, name="dispense_list"),
     path("dispense/<int:pk>/", views.dispense_create, name="dispense_create"),
+    path("forecast/", views.stock_forecast, name="stock_forecast"),
 ]

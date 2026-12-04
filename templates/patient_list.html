@@ -45,13 +45,17 @@
                     <td>{{ p.age }} yrs</td>
                     <td><span class="badge rounded-pill text-bg-danger">{{ p.blood_group|default:"-" }}</span></td>
                     <td class="text-muted small">{{ p.created_at|date:"d M Y" }}</td>
-                                        <td class="text-end pe-4">
-                        <a href="{% url 'appointment_create' %}?patient={{ p.pk }}" class="btn btn-sm btn-light rounded-pill">
-                            <i class="bi bi-calendar-plus"></i> Book
+                                         <td class="text-end pe-4">
+                        <a href="{% url 'patient_detail' p.pk %}" class="btn btn-sm text-white rounded-pill"
+                           style="background: linear-gradient(90deg, var(--ub-teal), var(--ub-teal-light));">
+                            <i class="bi bi-person-vcard"></i> Profile
                         </a>
-                        <a href="{% url 'patient_update' p.pk %}" class="btn btn-sm btn-light rounded-pill">
-                            <i class="bi bi-pencil"></i> Edit
-                        </a>
+                        {% if can.book_appointments %}
+                        <a href="{% url 'appointment_create' %}?patient={{ p.pk }}" class="btn btn-sm btn-light rounded-pill"><i class="bi bi-calendar-plus"></i> Book</a>
+                        {% endif %}
+                        {% if can.edit_patients %}
+                        <a href="{% url 'patient_update' p.pk %}" class="btn btn-sm btn-light rounded-pill"><i class="bi bi-pencil"></i> Edit</a>
+                        {% endif %}
                     </td>
                 </tr>
             {% empty %}

@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Reports{% endblock %}
+{% block page_title %}Reports &amp; Export{% endblock %}
+
+{% block content %}
+<form method="get" class="ub-card fade-up p-4 mb-4 d-flex flex-wrap align-items-end gap-3">
+    <div>
+        <label class="form-label small fw-semibold">From</label>
+        <input type="date" name="start" value="{{ start }}" class="form-control">
+    </div>
+    <div>
+        <label class="form-label small fw-semibold">To</label>
+        <input type="date" name="end" value="{{ end }}" class="form-control">
+    </div>
+    <button class="btn btn-dark rounded-pill px-4"><i class="bi bi-funnel"></i> Apply</button>
+    <a href="{% url 'report_center' %}" class="btn btn-light rounded-pill px-3">This month</a>
+</form>
+
+{% if summary %}
+<div class="row g-4 mb-4">
+    {% for s in summary %}
+    <div class="col-sm-6 col-xl-3">
+        <div class="ub-card ub-stat fade-up delay-{{ forloop.counter }}">
+            <div class="d-flex justify-content-between align-items-center">
+                <div><div class="ub-stat-label">{{ s.label }}</div><div class="ub-stat-value" style="font-size: 1.6rem;">{{ s.value }}</div></div>
+                <div class="ub-stat-icon {{ s.css }}"><i class="bi bi-{{ s.icon }}"></i></div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<div class="row g-4">
+    {% for r in reports %}
+    <div class="col-md-6 col-xl-4">
+        <div class="ub-card fade-up delay-{{ forloop.counter }} p-4 h-100 d-flex flex-column">
+            <div class="d-flex align-items-center gap-3 mb-2">
+                <div class="ub-stat-icon g-teal" style="width: 46px; height: 46px; font-size: 1.2rem;"><i class="bi bi-{{ r.icon }}"></i></div>
+                <div>
+                    <div class="fw-semibold">{{ r.title }}</div>
+                    <div class="small text-muted">{% if r.dated %}{{ start }} to {{ end }}{% else %}Current stock{% endif %}</div>
+                </div>
+            </div>
+            <p class="small text-muted flex-grow-1">{{ r.desc }}</p>
+            <div class="d-flex gap-2">
+                <a href="{% url 'report_export' r.key %}?start={{ start }}&end={{ end }}&format=xlsx" class="btn btn-success rounded-pill px-3 flex-fill">
+                    <i class="bi bi-file-earmark-excel"></i> Excel
+                </a>
+                <a href="{% url 'report_export' r.key %}?start={{ start }}&end={{ end }}&format=csv" class="btn btn-light rounded-pill px-3 flex-fill">
+                    <i class="bi bi-filetype-csv"></i> CSV
+                </a>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12"><div class="ub-card p-4 text-muted">No reports are available for your role.</div></div>
+    {% endfor %}
+</div>
+{% endblock %}

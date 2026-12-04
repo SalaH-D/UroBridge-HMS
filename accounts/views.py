@@ -13,6 +13,7 @@ from billing.models import Bill, Payment
 from doctors.models import Department, Doctor, Staff
 from patients.models import Patient
 from pharmacy.models import DispenseItem, Medicine
+from pharmacy.forecast import forecast_all
 
 
 def _plural(n, word):

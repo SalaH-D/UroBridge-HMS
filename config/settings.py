@@ -46,6 +46,8 @@ INSTALLED_APPS = [
         'lab',
         'wards',
         'ai',
+        'reports',
+        
 ]
 
 MIDDLEWARE = [

@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}Stock Forecast{% endblock %}
+{% block page_title %}Medicine Stock Forecast{% endblock %}
+
+{% block extra_head %}
+<style>
+    .spark { display: flex; align-items: flex-end; gap: 1px; height: 26px; width: 120px; }
+    .spark span { flex: 1; background: var(--ub-teal-light); border-radius: 1px; min-height: 1px; opacity: .85; }
+    .ai-badge { background: linear-gradient(90deg, #6f42c1, #13a3a8); color: #fff; font-size: .7rem; padding: 3px 10px; border-radius: 20px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="ub-card fade-up mb-4 text-white" style="background: linear-gradient(120deg, #2b1b5a, var(--ub-teal));">
+    <div class="p-4 d-flex justify-content-between align-items-center">
+        <div>
+            <span class="ai-badge"><i class="bi bi-graph-up-arrow"></i> Smart forecasting</span>
+            <h4 class="fw-bold mt-2 mb-1">When will each medicine run out?</h4>
+            <p class="mb-0 opacity-75 small">
+                Daily use over the last {{ history_days }} days is forecast with exponential smoothing.
+                Suggested orders cover {{ cover_days }} days plus a {{ lead_days }}-day supplier lead time and 3 days of safety stock.
+            </p>
+        </div>
+        <i class="bi bi-graph-down-arrow d-none d-md-block" style="font-size: 4rem; opacity: .3;"></i>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="ub-card ub-stat fade-up delay-1" style="color: #b83b5e;">
+            <div class="d-flex justify-content-between align-items-center">
+                <div><div class="ub-stat-label">Critical / out</div><div class="ub-stat-value" data-count="{{ critical }}">0</div></div>
+                <div class="ub-stat-icon g-rose"><i class="bi bi-exclamation-octagon"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="ub-card ub-stat fade-up delay-2" style="color: #f4a259;">
+            <div class="d-flex justify-content-between align-items-center">
+                <div><div class="ub-stat-label">Reorder now</div><div class="ub-stat-value" data-count="{{ reorder }}">0</div></div>
+                <div class="ub-stat-icon g-amber"><i class="bi bi-cart-plus"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="ub-card ub-stat fade-up delay-3" style="color: #6c757d;">
+            <div class="d-flex justify-content-between align-items-center">
+                <div><div class="ub-stat-label">May expire unused</div><div class="ub-stat-value" data-count="{{ expiry_risk }}">0</div></div>
+                <div class="ub-stat-icon" style="background: linear-gradient(135deg, #6c757d, #9aa5b1);"><i class="bi bi-hourglass-bottom"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="ub-card ub-stat fade-up delay-4" style="color: #1d4e89;">
+            <div class="d-flex justify-content-between align-items-center">
+                <div><div class="ub-stat-label">Suggested order value</div><div class="ub-stat-value" style="font-size: 1.4rem;">&#2547; {{ order_value|floatformat:0 }}</div></div>
+                <div class="ub-stat-icon g-navy"><i class="bi bi-receipt-cutoff"></i></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="ub-card fade-up delay-5">
+    <div class="ub-card-header">
+        <span><i class="bi bi-table text-secondary"></i> Forecast by medicine</span>
+        <a href="{% url 'medicine_list' %}" class="small text-decoration-none" style="color: var(--ub-teal);">Inventory <i class="bi bi-arrow-right"></i></a>
+    </div>
+    <div class="table-responsive mt-3">
+        <table class="table table-hover mb-0 align-middle">
+            <thead>
+                <tr>
+                    <th class="ps-4">Medicine</th><th class="text-end">Stock</th><th class="text-end">Forecast use / day</th>
+                    <th class="text-end">Days left</th><th>Runs out on</th><th class="text-end">Suggested order</th>
+                    <th>Last 30 days</th><th>Status</th><th class="text-end pe-4">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for r in rows %}
+                <tr>
+                    <td class="ps-4">
+                        <div class="fw-semibold">{{ r.med.name }}</div>
+                        {% if r.expiry_waste %}<div class="small text-danger"><i class="bi bi-hourglass-bottom"></i> ~{{ r.expiry_waste }} may expire unused ({{ r.med.expiry_date|date:"d M Y" }})</div>{% endif %}
+                    </td>
+                    <td class="text-end">{{ r.med.stock_quantity }}</td>
+                    <td class="text-end">{% if r.demand %}{{ r.demand }}{% else %}-{% endif %}</td>
+                    <td class="text-end fw-semibold">{% if r.days_left is not None %}{{ r.days_left }}{% else %}-{% endif %}</td>
+                    <td class="small">{{ r.stockout|date:"d M Y"|default:"-" }}</td>
+                    <td class="text-end">{% if r.suggested %}{{ r.suggested }}<div class="small text-muted">&#2547; {{ r.order_value|floatformat:0 }}</div>{% else %}-{% endif %}</td>
+                    <td><div class="spark">{% for h in r.spark %}<span style="height: {{ h }}%;"></span>{% endfor %}</div></td>
+                    <td><span class="badge rounded-pill text-bg-{{ r.status_info.color }}">{{ r.status_info.label }}</span></td>
+                    <td class="text-end pe-4">
+                        <a href="{% url 'stock_in_create' %}?medicine={{ r.med.pk }}" class="btn btn-sm {% if r.status == 'CRITICAL' or r.status == 'OUT' %}btn-danger{% else %}btn-light{% endif %} rounded-pill">
+                            <i class="bi bi-plus-circle"></i> Restock
+                        </a>
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <div class="p-3 small text-muted"><i class="bi bi-info-circle"></i> Forecasts improve as more dispensing data is recorded. Medicines that have not been dispensed recently show "No recent use".</div>
+</div>
+{% endblock %}

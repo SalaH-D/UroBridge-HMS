@@ -151,6 +151,9 @@
             <a href="{% url 'dispense_list' %}" class="{% if 'dispense' in request.resolver_match.url_name %}active{% endif %}">
                 <i class="bi bi-bag-check-fill"></i> Dispense
             </a>
+             <a href="{% url 'stock_forecast' %}" class="{% if request.resolver_match.url_name == 'stock_forecast' %}active{% endif %}">
+                <i class="bi bi-graph-down-arrow"></i> Stock Forecast
+            </a>
             {% endif %}          
                         {% if can.view_ipd %}
             <a href="{% url 'bed_board' %}" class="{% if 'bed' in request.resolver_match.url_name or 'admission' in request.resolver_match.url_name %}active{% endif %}">
@@ -162,7 +165,20 @@
                 <i class="bi bi-clipboard2-pulse-fill"></i> Lab Reports
             </a>
             {% endif %}
-                                   {% if can.ai_tools or can.ckd_risk %}
+                        {% if can.billing or can.view_appointments or can.view_lab or can.view_ipd or can.pharmacy %}
+            <div class="ub-section">Analytics</div>
+            <a href="{% url 'report_center' %}" class="{% if 'report' in request.resolver_match.url_name %}active{% endif %}">
+                <i class="bi bi-file-earmark-bar-graph"></i> Reports
+            </a>
+            {% endif %}
+            {% if can.billing or can.view_appointments or can.view_lab or can.view_ipd or can.pharmacy %}
+            <div class="ub-section">Analytics</div>
+            <a href="{% url 'report_center' %}" class="{% if 'report' in request.resolver_match.url_name %}active{% endif %}">
+                <i class="bi bi-file-earmark-bar-graph"></i> Reports
+            </a>
+            {% endif %}
+            
+            {% if can.ai_tools or can.ckd_risk %}
             <div class="ub-section">Smart Tools</div>
             {% endif %}
             {% if can.ai_tools %}
