@@ -170,12 +170,9 @@
             <a href="{% url 'report_center' %}" class="{% if 'report' in request.resolver_match.url_name %}active{% endif %}">
                 <i class="bi bi-file-earmark-bar-graph"></i> Reports
             </a>
-            {% endif %}
-            {% if can.billing or can.view_appointments or can.view_lab or can.view_ipd or can.pharmacy %}
-            <div class="ub-section">Analytics</div>
-            <a href="{% url 'report_center' %}" class="{% if 'report' in request.resolver_match.url_name %}active{% endif %}">
-                <i class="bi bi-file-earmark-bar-graph"></i> Reports
-            </a>
+            
+    
+        </a>
             {% endif %}
             
             {% if can.ai_tools or can.ckd_risk %}
